@@ -1,0 +1,66 @@
+import express from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
+
+import authRoutes from "./routes/authRoutes.js";
+import dealRoutes from "./routes/dealRoutes.js";
+import documentRoutes from "./routes/documentRoutes.js";
+import portalRoutes from "./routes/portalRoutes.js";
+import {
+  attachCorrelationId,
+  notFoundHandler,
+  errorHandler,
+} from "./middleware/errorHandler.js";
+
+const app = express();
+
+app.disable("x-powered-by");
+app.use(attachCorrelationId);
+app.use(express.json({ limit: "100kb" }));
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  })
+);
+
+app.use(cookieParser());
+
+// Basic security headers for API responses
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  next();
+});
+
+// Root welcome route
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Welcome to CrediFi API!",
+  });
+});
+
+// Health check
+app.get("/api/health", (req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    success: dbReady,
+    message: dbReady ? "CrediFi backend is running" : "Database unavailable",
+    database: dbReady ? "connected" : "disconnected",
+  });
+});
+
+// API routes
+app.use("/api/auth", authRoutes);
+app.use("/api/deals", dealRoutes);
+app.use("/api/documents", documentRoutes);
+app.use("/api", portalRoutes);
+
+// 404 & central error handler
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export default app;

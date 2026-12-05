@@ -1,0 +1,106 @@
+
+import mongoose from "mongoose";
+
+const dealSchema = new mongoose.Schema(
+  {
+    dealCode: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    borrowerName: {
+      type: String,
+      required: true,
+    },
+
+    assetType: {
+      type: String,
+      enum: [
+        "multifamily",
+        "commercial",
+        "residential",
+        "industrial",
+        "other",
+      ],
+      required: true,
+    },
+
+    location: {
+      type: String,
+      required: true,
+    },
+
+    description: {
+      type: String,
+      default: "",
+    },
+
+    targetAPY: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    durationMonths: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+
+    minimumInvestment: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+
+    targetAmount: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+
+    fundedAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    LTV: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100,
+    },
+
+    status: {
+      type: String,
+      enum: ["draft", "open", "funded", "closed"],
+      default: "draft",
+      index: true,
+    },
+
+    borrowerUser: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+dealSchema.index({ status: 1, createdAt: -1 });
+dealSchema.index({ status: 1, assetType: 1, targetAPY: 1 });
+
+const Deal = mongoose.models.Deal || mongoose.model("Deal", dealSchema);
+
+export default Deal;
