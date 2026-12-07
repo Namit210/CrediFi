@@ -12,6 +12,12 @@ const DASHBOARD_BY_ROLE = {
   admin: "/admin/dashboard",
 };
 
+const DEMO_ACCOUNTS = [
+  { label: "Demo Investor", email: "investor@credifi.demo", password: "DemoPassword123!" },
+  { label: "Demo Borrower", email: "borrower@credifi.demo", password: "DemoPassword123!" },
+  { label: "Demo Admin", email: "admin@credifi.demo", password: "DemoPassword123!" },
+];
+
 export default function LoginPage() {
   const router = useRouter();
   const { refreshUser } = useAuth();
@@ -141,6 +147,31 @@ export default function LoginPage() {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+
+        {/* Quick-fill demo helper */}
+        <section
+          aria-label="Prototype demo accounts"
+          className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            Quick-Fill Demo Accounts (Seeded)
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {DEMO_ACCOUNTS.map((acct) => (
+              <button
+                key={acct.email}
+                type="button"
+                onClick={() => {
+                  setFormData({ email: acct.email, password: acct.password });
+                  setError("");
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              >
+                {acct.label}
+              </button>
+            ))}
+          </div>
+        </section>
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Don&apos;t have an account?{" "}

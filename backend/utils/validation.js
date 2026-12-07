@@ -73,6 +73,129 @@ export const dealsQuerySchema = z.object({
     }, z.number().int().min(1).max(50).default(20)),
 });
 
+export const createDealSchema = z
+  .object({
+    dealCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9-]{3,20}$/, "Deal code must be 3-20 alphanumeric/hyphen characters")
+      .optional(),
+    title: z
+      .string({ error: "Deal title is required" })
+      .trim()
+      .min(4, "Title must be at least 4 characters")
+      .max(120, "Title must be at most 120 characters"),
+    borrowerName: z
+      .string()
+      .trim()
+      .min(2, "Borrower display name must be at least 2 characters")
+      .max(100, "Borrower display name must be at most 100 characters")
+      .optional(),
+    assetType: z.enum(
+      ["multifamily", "commercial", "residential", "industrial", "other"],
+      { error: "Please select a valid asset type" }
+    ),
+    location: z
+      .string({ error: "Location is required" })
+      .trim()
+      .min(2, "Location must be at least 2 characters")
+      .max(120, "Location must be at most 120 characters"),
+    description: z
+      .string()
+      .trim()
+      .max(2000, "Description must be at most 2000 characters")
+      .optional()
+      .default(""),
+    targetAPY: z.coerce
+      .number({ error: "Target APY must be a number" })
+      .min(0.1, "Target APY must be at least 0.1%")
+      .max(50, "Target APY must be at most 50%"),
+    durationMonths: z.coerce
+      .number({ error: "Duration must be a number" })
+      .int("Duration must be a whole number of months")
+      .min(1, "Duration must be at least 1 month")
+      .max(360, "Duration must be at most 360 months"),
+    minimumInvestment: z.coerce
+      .number({ error: "Minimum investment must be a number" })
+      .min(1, "Minimum investment must be at least $1")
+      .max(10000000, "Minimum investment exceeds limit"),
+    targetAmount: z.coerce
+      .number({ error: "Target amount must be a number" })
+      .min(100, "Target amount must be at least $100")
+      .max(1000000000, "Target amount exceeds limit"),
+    LTV: z.coerce
+      .number({ error: "LTV must be a number" })
+      .min(1, "LTV must be at least 1%")
+      .max(100, "LTV cannot exceed 100%"),
+    status: z.enum(["draft", "open"]).optional(),
+  })
+  .refine((data) => data.minimumInvestment <= data.targetAmount, {
+    message: "Minimum investment cannot exceed target raise amount",
+    path: ["minimumInvestment"],
+  });
+
+export const investSchema = z.object({
+  dealId: z
+    .string({ error: "Deal identifier is required" })
+    .refine((val) => mongoose.isValidObjectId(val), "Invalid deal identifier"),
+  amount: z.coerce
+    .number({ error: "Investment amount must be a valid number" })
+    .finite("Investment amount must be finite")
+    .min(1, "Investment amount must be at least $1")
+    .max(100000000, "Investment amount exceeds prototype limit"),
+  note: z
+    .string()
+    .trim()
+    .max(200, "Note must be at most 200 characters")
+    .optional()
+    .default(""),
+});
+
+export const adminDealStatusSchema = z.object({
+  status: z.enum(
+    ["draft", "pending_review", "open", "funded", "closed", "declined"],
+    { error: "Invalid deal status" }
+  ),
+});
+
+export const createDocumentSchema = z.object({
+  title: z
+    .string({ error: "Document title is required" })
+    .trim()
+    .min(2, "Title must be at least 2 characters")
+    .max(120, "Title must be at most 120 characters"),
+  category: z.enum(
+    ["loan_summary", "property", "financial", "legal", "due_diligence", "other"],
+    { error: "Please select a valid document category" }
+  ),
+  description: z
+    .string()
+    .trim()
+    .max(500, "Description must be at most 500 characters")
+    .optional()
+    .default(""),
+  fileName: z
+    .string({ error: "Placeholder file name is required" })
+    .trim()
+    .min(3, "File name must be at least 3 characters")
+    .max(120, "File name must be at most 120 characters"),
+  fileType: z.string().trim().min(1).max(20).optional().default("PDF"),
+  fileSize: z.coerce.number().int().min(0).max(500000000).optional().default(250000),
+  visibility: z.enum(["public", "investors", "admin"]).optional().default("investors"),
+  isPublished: z.boolean().optional().default(true),
+});
+
+export const updateDocumentSchema = z
+  .object({
+    isPublished: z.boolean().optional(),
+    visibility: z.enum(["public", "investors", "admin"]).optional(),
+  })
+  .refine(
+    (data) => data.isPublished !== undefined || data.visibility !== undefined,
+    { message: "Provide at least one field to update" }
+  );
+
 /**
  * Formats Zod issues into a field-level error map safe for API responses.
  */

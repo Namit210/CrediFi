@@ -1,0 +1,49 @@
+import mongoose from "mongoose";
+
+const investmentSchema = new mongoose.Schema(
+  {
+    investor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+
+    deal: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Deal",
+      required: true,
+      index: true,
+    },
+
+    amount: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+
+    status: {
+      type: String,
+      enum: ["simulated"],
+      default: "simulated",
+    },
+
+    note: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: "",
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+investmentSchema.index({ investor: 1, createdAt: -1 });
+investmentSchema.index({ deal: 1, createdAt: -1 });
+
+const Investment =
+  mongoose.models.Investment || mongoose.model("Investment", investmentSchema);
+
+export default Investment;

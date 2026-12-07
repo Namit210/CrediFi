@@ -82,7 +82,7 @@ const dealSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["draft", "open", "funded", "closed"],
+      enum: ["draft", "pending_review", "open", "funded", "closed", "declined"],
       default: "draft",
       index: true,
     },

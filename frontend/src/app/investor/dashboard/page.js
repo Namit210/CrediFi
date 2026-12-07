@@ -2,148 +2,240 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
+import { formatAssetType, formatCurrency, formatDate } from "@/lib/formatters";
 
 export default function InvestorDashboard() {
-  const { user, logout } = useAuth();
-  const router = useRouter();
+  const { user } = useAuth();
   const [overview, setOverview] = useState(null);
+  const [loadingData, setLoadingData] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user || user.role !== "investor") return;
+    let active = true;
+
     apiFetch("/investor/overview")
-      .then((data) => setOverview(data))
-      .catch((err) => setError(err.message || "Unable to load investor overview"));
+      .then((data) => {
+        if (!active) return;
+        setOverview(data);
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err.message || "Unable to load investor overview");
+      })
+      .finally(() => {
+        if (active) setLoadingData(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [user]);
 
-  async function handleLogout() {
-    try {
-      await logout();
-      router.replace("/login");
-    } catch (err) {
-      setError(err.message || "Logout failed");
-    }
-  }
+  const positions = overview?.positions ?? [];
 
   return (
     <ProtectedRoute role="investor">
-      <main className="flex-1 bg-slate-50 px-6 py-10">
-        <div className="mx-auto max-w-5xl">
+      <main className="flex-1 bg-[#f8f9fa] px-6 py-10">
+        <div className="mx-auto max-w-6xl space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-3xl font-bold text-slate-900">
-                  Investor Dashboard
+                <h1 className="text-3xl font-semibold text-[#1f1f1f]">
+                  Investor Portfolio
                 </h1>
-                <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                  Preview
+                <span className="rounded-full bg-[#fef7e0] px-3 py-0.5 text-xs font-medium text-[#b06000]">
+                  Simulated Demo
                 </span>
               </div>
-              <p className="mt-2 text-slate-600">
-                Welcome, {user?.name ?? "Investor"} ({user?.email})
+              <p className="mt-1.5 text-sm text-[#444746]">
+                {user?.name ?? "Investor"} • {user?.email}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            <Link
+              href="/marketplace"
+              className="rounded-full bg-[#0b57d0] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0842a0]"
             >
-              Logout
-            </button>
+              Explore Deals
+            </Link>
           </div>
 
           {overview?.notice && (
             <div
               role="note"
-              className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+              className="rounded-2xl border border-[#e0e3e7] bg-[#f1f4f9] px-4 py-3 text-sm text-[#444746]"
             >
               {overview.notice}
             </div>
           )}
 
           {error && (
-            <p role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-800">
+            <p
+              role="alert"
+              className="rounded-2xl border border-[#f6aea9] bg-[#fce8e6] p-4 text-sm text-[#c5221f]"
+            >
               {error}
             </p>
           )}
 
-          {/* Empty Holdings State (PORT-005) */}
           <section
-            aria-label="Portfolio holdings"
-            className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+            aria-label="Portfolio summary metrics"
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <h2 className="text-xl font-bold text-slate-900">My Holdings</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              You have no active holdings recorded. Live allocation ledgers and
-              distribution schedules are planned for Phase 5.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                href="/marketplace"
-                className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
-              >
-                Explore Open Deals
-              </Link>
-              <Link
-                href="/data-room"
-                className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Open Data Rooms
-              </Link>
+            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
+              <p className="text-xs font-medium text-[#5f6368]">
+                Simulated Allocation
+              </p>
+              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
+                {formatCurrency(overview?.summary?.totalAllocated ?? 0)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
+              <p className="text-xs font-medium text-[#5f6368]">Active Deals</p>
+              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
+                {overview?.summary?.activePositions ?? 0}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
+              <p className="text-xs font-medium text-[#5f6368]">
+                Demo Allocations
+              </p>
+              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
+                {overview?.summary?.totalInvestments ?? 0}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
+              <p className="text-xs font-medium text-[#5f6368]">
+                Open Marketplace Deals
+              </p>
+              <p className="mt-2 text-3xl font-semibold text-[#137333]">
+                {overview?.summary?.openMarketplaceDeals ?? 0}
+              </p>
             </div>
           </section>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
-                Active in MVP
-              </span>
-              <h2 className="mt-3 font-semibold text-slate-900">
-                Investment Marketplace
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                {overview?.summary?.openMarketplaceDeals ?? "—"} open sample deals
-                available to inspect.
-              </p>
-              <Link
-                href="/marketplace"
-                className="mt-4 inline-block text-sm font-semibold text-blue-700 hover:underline"
+          <section
+            aria-label="Simulated portfolio holdings"
+            className="rounded-3xl border border-[#e0e3e7] bg-white p-6"
+          >
+            <h2 className="text-lg font-semibold text-[#1f1f1f]">
+              My Simulated Allocations
+            </h2>
+
+            {loadingData ? (
+              <p className="mt-5 text-sm text-[#5f6368]">Loading holdings...</p>
+            ) : positions.length === 0 ? (
+              <div className="mt-5 rounded-2xl bg-[#f8f9fa] p-8 text-center">
+                <h3 className="font-medium text-[#1f1f1f]">
+                  No simulated allocations yet
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-[#444746]">
+                  Open any deal in the Marketplace and submit a simulated demo
+                  allocation to see it tracked here.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <Link
+                    href="/marketplace"
+                    className="rounded-full bg-[#0b57d0] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0842a0]"
+                  >
+                    Browse Marketplace
+                  </Link>
+                  <Link
+                    href="/data-room"
+                    className="rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-sm font-medium text-[#444746] hover:bg-[#f1f4f9]"
+                  >
+                    Open Data Rooms
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby="holdings-table-caption"
+                className="mt-5 overflow-x-auto"
               >
-                Browse Deals →
-              </Link>
-            </article>
-
-            <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                Coming Soon (Phase 5)
-              </span>
-              <h2 className="mt-3 font-semibold text-slate-900">
-                Yield & Distributions
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                Accrued, claimable, and paid yield ledger tracking with authoritative
-                as-of timestamps.
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                Coming Soon (Phase 5)
-              </span>
-              <h2 className="mt-3 font-semibold text-slate-900">
-                Activity Ledger
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                Chronological ledger of verified subscriptions, repayments, and tax
-                documents.
-              </p>
-            </article>
-          </div>
+                <table className="min-w-full border-collapse text-left text-sm">
+                  <caption id="holdings-table-caption" className="visually-hidden">
+                    Simulated investor allocation ledger
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-[#e0e3e7] text-xs font-medium text-[#5f6368]">
+                      <th scope="col" className="py-3 pr-4">Deal</th>
+                      <th scope="col" className="py-3 pr-4">Asset Class</th>
+                      <th scope="col" className="py-3 pr-4">Simulated Amount</th>
+                      <th scope="col" className="py-3 pr-4">Target APY</th>
+                      <th scope="col" className="py-3 pr-4">Status</th>
+                      <th scope="col" className="py-3 pr-4">Date</th>
+                      <th scope="col" className="py-3">Links</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f1f3f4]">
+                    {positions.map((pos) => (
+                      <tr key={pos._id} className="hover:bg-[#f8f9fa]">
+                        <th scope="row" className="py-4 pr-4 font-medium text-[#1f1f1f]">
+                          {pos.deal ? (
+                            <div>
+                              <span className="font-mono text-xs text-[#0b57d0]">
+                                {pos.deal.dealCode}
+                              </span>
+                              <p>{pos.deal.title}</p>
+                            </div>
+                          ) : (
+                            "Archived Deal"
+                          )}
+                        </th>
+                        <td className="py-4 pr-4 text-[#444746]">
+                          {pos.deal ? formatAssetType(pos.deal.assetType) : "—"}
+                        </td>
+                        <td className="py-4 pr-4 font-semibold text-[#1f1f1f]">
+                          {formatCurrency(pos.amount)}
+                          <span className="ml-2 rounded-full bg-[#fef7e0] px-2 py-0.5 text-[10px] font-medium text-[#b06000]">
+                            Simulated
+                          </span>
+                        </td>
+                        <td className="py-4 pr-4 font-medium text-[#137333]">
+                          {pos.deal ? `${pos.deal.targetAPY}%` : "—"}
+                        </td>
+                        <td className="py-4 pr-4 capitalize text-[#444746]">
+                          {pos.deal?.status || "—"}
+                        </td>
+                        <td className="py-4 pr-4 text-[#5f6368]">
+                          {formatDate(pos.createdAt)}
+                        </td>
+                        <td className="py-4">
+                          {pos.deal && (
+                            <div className="flex gap-3">
+                              <Link
+                                href={`/marketplace/${pos.deal._id}`}
+                                className="text-xs font-medium text-[#0b57d0] hover:underline"
+                              >
+                                Details
+                              </Link>
+                              <Link
+                                href={`/marketplace/${pos.deal._id}/data-room`}
+                                className="text-xs font-medium text-[#444746] hover:underline"
+                              >
+                                Data Room
+                              </Link>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </div>
       </main>
     </ProtectedRoute>

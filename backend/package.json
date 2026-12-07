@@ -8,7 +8,9 @@
     "dev": "node --watch server.js",
     "seed": "node seedDeals.js",
     "seed:documents": "node seedDocuments.js",
-    "test": "node --test tests/*.test.js"
+    "seed:users": "node seedDemoUsers.js",
+    "seed:all": "node seedDeals.js && node seedDocuments.js && node seedDemoUsers.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "keywords": [],
   "author": "",

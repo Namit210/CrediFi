@@ -1,60 +1,397 @@
+import crypto from "crypto";
 import Deal from "../models/Deal.js";
 import DealDocument from "../models/DealDocument.js";
+import Investment from "../models/Investment.js";
 import User from "../models/User.js";
+import {
+  adminDealStatusSchema,
+  createDealSchema,
+  createDocumentSchema,
+  formatZodErrors,
+  investSchema,
+  isValidObjectId,
+  updateDocumentSchema,
+} from "../utils/validation.js";
+
+function generateDealCode() {
+  const randomSuffix = crypto.randomInt(1000, 9999);
+  return `CRD-${randomSuffix}`;
+}
+
+async function generateUniqueDealCode(preferredCode) {
+  if (preferredCode) {
+    const exists = await Deal.exists({ dealCode: preferredCode });
+    return exists ? null : preferredCode;
+  }
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const candidate = generateDealCode();
+    const exists = await Deal.exists({ dealCode: candidate });
+    if (!exists) return candidate;
+  }
+
+  return `CRD-${Date.now().toString().slice(-6)}`;
+}
+
+// ===========================
+// INVESTOR PORTAL & SIMULATED INVESTING
+// ===========================
 
 export const getInvestorOverview = async (req, res, next) => {
   try {
-    const openDealsCount = await Deal.countDocuments({ status: "open" });
+    const [openDealsCount, positions] = await Promise.all([
+      Deal.countDocuments({ status: "open" }),
+      Investment.find({ investor: req.user._id })
+        .populate(
+          "deal",
+          "dealCode title borrowerName assetType location targetAPY durationMonths targetAmount fundedAmount status"
+        )
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
+
+    const totalAllocated = positions.reduce(
+      (sum, pos) => sum + Number(pos.amount || 0),
+      0
+    );
+
+    const uniqueDealIds = new Set(
+      positions
+        .map((p) => (p.deal?._id ? String(p.deal._id) : null))
+        .filter(Boolean)
+    );
 
     return res.status(200).json({
       success: true,
       role: "investor",
-      positions: [],
+      positions,
       summary: {
-        activePositions: 0,
-        totalAllocated: 0,
+        activePositions: uniqueDealIds.size,
+        totalInvestments: positions.length,
+        totalAllocated,
         openMarketplaceDeals: openDealsCount,
       },
+      isSimulated: true,
       isPreview: true,
       notice:
-        "Investor portfolio ledger and live allocations are scheduled for Phase 5. No real investments are processed in this MVP.",
+        "All allocations shown here are simulated demonstration records only. No real funds, securities, or payouts are processed.",
     });
   } catch (error) {
     return next(error);
   }
 };
 
+export const createSimulatedInvestment = async (req, res, next) => {
+  try {
+    const parsed = investSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Invalid simulated investment input",
+        errors,
+      });
+    }
+
+    const { dealId, amount, note } = parsed.data;
+
+    const existingDeal = await Deal.findById(dealId).lean();
+    if (!existingDeal) {
+      return res.status(404).json({
+        success: false,
+        code: "DEAL_NOT_FOUND",
+        message: "Deal not found",
+      });
+    }
+
+    if (existingDeal.status !== "open") {
+      return res.status(409).json({
+        success: false,
+        code: "DEAL_NOT_OPEN",
+        message: "Only open deals can accept simulated allocations",
+      });
+    }
+
+    if (amount < existingDeal.minimumInvestment) {
+      return res.status(400).json({
+        success: false,
+        code: "BELOW_MINIMUM",
+        message: `Minimum simulated allocation for this deal is $${existingDeal.minimumInvestment.toLocaleString()}`,
+      });
+    }
+
+    const remainingTarget = existingDeal.targetAmount - existingDeal.fundedAmount;
+    if (amount > remainingTarget) {
+      return res.status(400).json({
+        success: false,
+        code: "EXCEEDS_TARGET",
+        message:
+          remainingTarget <= 0
+            ? "This deal has already reached its target funding amount"
+            : `Amount exceeds remaining target capacity ($${remainingTarget.toLocaleString()})`,
+      });
+    }
+
+    // Atomic conditional update to prevent race-condition overfunding
+    let updatedDeal = await Deal.findOneAndUpdate(
+      {
+        _id: dealId,
+        status: "open",
+        minimumInvestment: { $lte: amount },
+        $expr: {
+          $lte: [{ $add: ["$fundedAmount", amount] }, "$targetAmount"],
+        },
+      },
+      { $inc: { fundedAmount: amount } },
+      { returnDocument: "after" }
+    );
+
+    if (!updatedDeal) {
+      return res.status(409).json({
+        success: false,
+        code: "ALLOCATION_CONFLICT",
+        message: "Deal allocation could not be applied; remaining capacity may have changed",
+      });
+    }
+
+    if (updatedDeal.fundedAmount >= updatedDeal.targetAmount) {
+      updatedDeal = await Deal.findByIdAndUpdate(
+        dealId,
+        { $set: { status: "funded" } },
+        { returnDocument: "after" }
+      );
+    }
+
+    const investment = await Investment.create({
+      investor: req.user._id,
+      deal: dealId,
+      amount,
+      status: "simulated",
+      note,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Simulated demo allocation recorded",
+      isSimulated: true,
+      investment,
+      deal: {
+        _id: updatedDeal._id,
+        dealCode: updatedDeal.dealCode,
+        title: updatedDeal.title,
+        fundedAmount: updatedDeal.fundedAmount,
+        targetAmount: updatedDeal.targetAmount,
+        status: updatedDeal.status,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ===========================
+// BORROWER PORTAL & DEAL POSTING
+// ===========================
+
 export const getBorrowerOverview = async (req, res, next) => {
   try {
-    const associatedDealsCount = await Deal.countDocuments({
-      borrowerUser: req.user._id,
-    });
+    const deals = await Deal.find({ borrowerUser: req.user._id })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const pendingDeals = deals.filter((d) =>
+      ["draft", "pending_review"].includes(d.status)
+    ).length;
+    const openDeals = deals.filter((d) => d.status === "open").length;
+    const totalRaised = deals.reduce((sum, d) => sum + Number(d.fundedAmount || 0), 0);
 
     return res.status(200).json({
       success: true,
       role: "borrower",
-      applications: [],
+      deals,
       summary: {
-        associatedFacilities: associatedDealsCount,
-        activeApplications: 0,
+        associatedFacilities: deals.length,
+        pendingDeals,
+        openDeals,
+        totalRaised,
       },
       isPreview: true,
       notice:
-        "Borrower loan application intake and servicing workflows are scheduled for Phase 4-5.",
+        "Deals submitted by borrowers enter Pending Review until an Administrator approves and publishes them to the Marketplace.",
     });
   } catch (error) {
     return next(error);
   }
 };
 
+export const createBorrowerDeal = async (req, res, next) => {
+  try {
+    const parsed = createDealSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Invalid deal submission",
+        errors,
+      });
+    }
+
+    const data = parsed.data;
+    const dealCode = await generateUniqueDealCode(data.dealCode);
+
+    if (!dealCode) {
+      return res.status(409).json({
+        success: false,
+        code: "DUPLICATE_DEAL_CODE",
+        message: "A deal with this deal code already exists",
+      });
+    }
+
+    const deal = await Deal.create({
+      dealCode,
+      title: data.title,
+      borrowerName: data.borrowerName || req.user.name,
+      assetType: data.assetType,
+      location: data.location,
+      description: data.description,
+      targetAPY: data.targetAPY,
+      durationMonths: data.durationMonths,
+      minimumInvestment: data.minimumInvestment,
+      targetAmount: data.targetAmount,
+      fundedAmount: 0,
+      LTV: data.LTV,
+      status: "pending_review",
+      borrowerUser: req.user._id,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Deal submitted for admin review",
+      deal,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        code: "DUPLICATE_DEAL_CODE",
+        message: "A deal with this deal code already exists",
+      });
+    }
+    return next(error);
+  }
+};
+
+export const createBorrowerDealDocument = async (req, res, next) => {
+  try {
+    const { dealId } = req.params;
+
+    if (!isValidObjectId(dealId)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_ID",
+        message: "Invalid deal identifier",
+      });
+    }
+
+    const deal = await Deal.findById(dealId).lean();
+    if (!deal) {
+      return res.status(404).json({
+        success: false,
+        code: "DEAL_NOT_FOUND",
+        message: "Deal not found",
+      });
+    }
+
+    if (!deal.borrowerUser || String(deal.borrowerUser) !== String(req.user._id)) {
+      return res.status(403).json({
+        success: false,
+        code: "FORBIDDEN",
+        message: "You can only add document metadata to deals you submitted",
+      });
+    }
+
+    const parsed = createDocumentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Invalid document metadata",
+        errors,
+      });
+    }
+
+    const doc = await DealDocument.create({
+      deal: deal._id,
+      title: parsed.data.title,
+      category: parsed.data.category,
+      description: parsed.data.description,
+      fileName: parsed.data.fileName,
+      fileType: parsed.data.fileType,
+      fileSize: parsed.data.fileSize,
+      visibility: parsed.data.visibility === "admin" ? "investors" : parsed.data.visibility,
+      isPublished: parsed.data.isPublished,
+      uploadedBy: req.user._id,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Placeholder document metadata added",
+      document: {
+        _id: doc._id,
+        deal: doc.deal,
+        title: doc.title,
+        category: doc.category,
+        description: doc.description,
+        fileName: doc.fileName,
+        fileType: doc.fileType,
+        fileSize: doc.fileSize,
+        visibility: doc.visibility,
+        isPublished: doc.isPublished,
+        isPlaceholder: true,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ===========================
+// ADMIN PORTAL & MANAGEMENT
+// ===========================
+
 export const getAdminOverview = async (req, res, next) => {
   try {
-    const [statusCounts, publishedDocsCount, usersCount] = await Promise.all([
-      Deal.aggregate([
-        { $group: { _id: "$status", count: { $sum: 1 } } },
-      ]),
+    const [
+      statusCounts,
+      publishedDocsCount,
+      users,
+      deals,
+      investmentStats,
+    ] = await Promise.all([
+      Deal.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
       DealDocument.countDocuments({ isPublished: true }),
-      User.countDocuments(),
+      User.find({}, "name email role createdAt")
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean(),
+      Deal.find()
+        .populate("borrowerUser", "name email")
+        .sort({ createdAt: -1 })
+        .lean(),
+      Investment.aggregate([
+        {
+          $group: {
+            _id: null,
+            count: { $sum: 1 },
+            totalVolume: { $sum: "$amount" },
+          },
+        },
+      ]),
     ]);
 
     const dealsByStatus = statusCounts.reduce((acc, item) => {
@@ -62,17 +399,315 @@ export const getAdminOverview = async (req, res, next) => {
       return acc;
     }, {});
 
+    const simStats = investmentStats[0] || { count: 0, totalVolume: 0 };
+
     return res.status(200).json({
       success: true,
       role: "admin",
+      deals,
+      users,
       summary: {
         dealsByStatus,
+        totalDeals: deals.length,
         publishedDocuments: publishedDocsCount,
-        registeredUsers: usersCount,
+        registeredUsers: users.length,
+        simulatedInvestmentsCount: simStats.count,
+        simulatedInvestmentsVolume: simStats.totalVolume,
       },
       isPreview: true,
       notice:
-        "Admin pipeline and underwriting review workflows are scheduled for Phase 4.",
+        "Admin console enables deal review/publishing, placeholder data-room metadata management, and simulated activity monitoring.",
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const createAdminDeal = async (req, res, next) => {
+  try {
+    const parsed = createDealSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Invalid deal data",
+        errors,
+      });
+    }
+
+    const data = parsed.data;
+    const dealCode = await generateUniqueDealCode(data.dealCode);
+    if (!dealCode) {
+      return res.status(409).json({
+        success: false,
+        code: "DUPLICATE_DEAL_CODE",
+        message: "A deal with this deal code already exists",
+      });
+    }
+
+    const deal = await Deal.create({
+      dealCode,
+      title: data.title,
+      borrowerName: data.borrowerName || "CrediFi Origination Desk",
+      assetType: data.assetType,
+      location: data.location,
+      description: data.description,
+      targetAPY: data.targetAPY,
+      durationMonths: data.durationMonths,
+      minimumInvestment: data.minimumInvestment,
+      targetAmount: data.targetAmount,
+      fundedAmount: 0,
+      LTV: data.LTV,
+      status: data.status || "open",
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Deal created by admin",
+      deal,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        code: "DUPLICATE_DEAL_CODE",
+        message: "A deal with this deal code already exists",
+      });
+    }
+    return next(error);
+  }
+};
+
+export const updateAdminDealStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_ID",
+        message: "Invalid deal identifier",
+      });
+    }
+
+    const parsed = adminDealStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Invalid deal status",
+        errors,
+      });
+    }
+
+    const deal = await Deal.findByIdAndUpdate(
+      id,
+      { $set: { status: parsed.data.status } },
+      { returnDocument: "after" }
+    )
+      .populate("borrowerUser", "name email")
+      .lean();
+
+    if (!deal) {
+      return res.status(404).json({
+        success: false,
+        code: "DEAL_NOT_FOUND",
+        message: "Deal not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Deal status updated to ${deal.status}`,
+      deal,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteAdminDeal = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_ID",
+        message: "Invalid deal identifier",
+      });
+    }
+
+    const deleted = await Deal.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        code: "DEAL_NOT_FOUND",
+        message: "Deal not found",
+      });
+    }
+
+    await Promise.all([
+      DealDocument.deleteMany({ deal: id }),
+      Investment.deleteMany({ deal: id }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Deal and associated demo records deleted",
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const getAdminDealDocuments = async (req, res, next) => {
+  try {
+    const { dealId } = req.params;
+    if (!isValidObjectId(dealId)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_ID",
+        message: "Invalid deal identifier",
+      });
+    }
+
+    const deal = await Deal.findById(dealId).lean();
+    if (!deal) {
+      return res.status(404).json({
+        success: false,
+        code: "DEAL_NOT_FOUND",
+        message: "Deal not found",
+      });
+    }
+
+    const documents = await DealDocument.find({ deal: dealId })
+      .select(
+        "_id deal title category description fileName fileType fileSize visibility isPublished createdAt updatedAt"
+      )
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      dealCode: deal.dealCode,
+      dealTitle: deal.title,
+      documents,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const createAdminDealDocument = async (req, res, next) => {
+  try {
+    const { dealId } = req.params;
+    if (!isValidObjectId(dealId)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_ID",
+        message: "Invalid deal identifier",
+      });
+    }
+
+    const deal = await Deal.findById(dealId).lean();
+    if (!deal) {
+      return res.status(404).json({
+        success: false,
+        code: "DEAL_NOT_FOUND",
+        message: "Deal not found",
+      });
+    }
+
+    const parsed = createDocumentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Invalid document metadata",
+        errors,
+      });
+    }
+
+    const doc = await DealDocument.create({
+      deal: deal._id,
+      title: parsed.data.title,
+      category: parsed.data.category,
+      description: parsed.data.description,
+      fileName: parsed.data.fileName,
+      fileType: parsed.data.fileType,
+      fileSize: parsed.data.fileSize,
+      visibility: parsed.data.visibility,
+      isPublished: parsed.data.isPublished,
+      uploadedBy: req.user._id,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Document metadata created",
+      document: {
+        _id: doc._id,
+        deal: doc.deal,
+        title: doc.title,
+        category: doc.category,
+        description: doc.description,
+        fileName: doc.fileName,
+        fileType: doc.fileType,
+        fileSize: doc.fileSize,
+        visibility: doc.visibility,
+        isPublished: doc.isPublished,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const updateAdminDocument = async (req, res, next) => {
+  try {
+    const { docId } = req.params;
+    if (!isValidObjectId(docId)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_ID",
+        message: "Invalid document identifier",
+      });
+    }
+
+    const parsed = updateDocumentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Invalid document update",
+        errors,
+      });
+    }
+
+    const updated = await DealDocument.findByIdAndUpdate(
+      docId,
+      { $set: parsed.data },
+      { returnDocument: "after" }
+    )
+      .select(
+        "_id deal title category description fileName fileType fileSize visibility isPublished createdAt updatedAt"
+      )
+      .lean();
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        code: "DOCUMENT_NOT_FOUND",
+        message: "Document not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Document updated",
+      document: updated,
     });
   } catch (error) {
     return next(error);

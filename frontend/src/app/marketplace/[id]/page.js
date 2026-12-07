@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import {
   calculateFundingProgress,
   formatAssetType,
@@ -13,6 +14,8 @@ import {
 function DealDetailsContent() {
   const { id } = useParams();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
+
   const rawReturnTo = searchParams.get("returnTo");
   const backHref =
     rawReturnTo && rawReturnTo.startsWith("/marketplace")
@@ -25,6 +28,12 @@ function DealDetailsContent() {
   const [errorStatus, setErrorStatus] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
 
+  // Simulated investment state
+  const [investAmount, setInvestAmount] = useState("");
+  const [investNote, setInvestNote] = useState("");
+  const [investing, setInvesting] = useState(false);
+  const [investFeedback, setInvestFeedback] = useState({ type: "", message: "" });
+
   useEffect(() => {
     if (!id) return;
     let active = true;
@@ -32,6 +41,7 @@ function DealDetailsContent() {
       .then((data) => {
         if (!active) return;
         setDeal(data.deal);
+        setInvestAmount(String(data.deal?.minimumInvestment || 100));
         setError("");
         setErrorStatus(0);
       })
@@ -54,6 +64,51 @@ function DealDetailsContent() {
     setError("");
     setErrorStatus(0);
     setReloadKey((k) => k + 1);
+  }
+
+  async function handleSimulateInvest(e) {
+    e.preventDefault();
+    if (!deal) return;
+
+    setInvesting(true);
+    setInvestFeedback({ type: "", message: "" });
+
+    try {
+      const res = await apiFetch("/investor/investments", {
+        method: "POST",
+        body: JSON.stringify({
+          dealId: deal._id,
+          amount: Number(investAmount),
+          note: investNote,
+        }),
+      });
+
+      setDeal((prev) =>
+        prev
+          ? {
+              ...prev,
+              fundedAmount: res.deal.fundedAmount,
+              status: res.deal.status,
+            }
+          : prev
+      );
+      setInvestNote("");
+      setInvestFeedback({
+        type: "success",
+        message: `Simulated allocation of ${formatCurrency(
+          res.investment.amount
+        )} recorded! Updated funding: ${formatCurrency(
+          res.deal.fundedAmount
+        )} of ${formatCurrency(res.deal.targetAmount)}.`,
+      });
+    } catch (err) {
+      setInvestFeedback({
+        type: "error",
+        message: err.message || "Simulated allocation failed",
+      });
+    } finally {
+      setInvesting(false);
+    }
   }
 
   if (loading) {
@@ -105,6 +160,7 @@ function DealDetailsContent() {
   }
 
   const progress = calculateFundingProgress(deal.fundedAmount, deal.targetAmount);
+  const remainingCapacity = Math.max(0, deal.targetAmount - deal.fundedAmount);
 
   return (
     <main className="flex-1 bg-slate-50 px-6 py-10">
@@ -119,7 +175,7 @@ function DealDetailsContent() {
 
           <Link
             href={`/marketplace/${deal._id}/data-room`}
-            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
           >
             Open Deal Data Room →
           </Link>
@@ -143,7 +199,7 @@ function DealDetailsContent() {
           <p className="mt-2 text-slate-600">{deal.location}</p>
           <p className="mt-6 leading-7 text-slate-700">{deal.description}</p>
 
-          {/* Financial Terms with plain-language definitions (DEAL-004) */}
+          {/* Financial Terms */}
           <section aria-label="Deal financial terms" className="mt-10">
             <h2 className="text-lg font-bold text-slate-900">Key Terms & Metrics</h2>
             <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -236,6 +292,143 @@ function DealDetailsContent() {
             </div>
           </section>
 
+          {/* Simulated Demo Allocation Widget */}
+          <section
+            aria-label="Simulated demo investment"
+            className="mt-10 rounded-xl border border-emerald-200 bg-emerald-50/60 p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-slate-900">
+                Simulated Demo Allocation
+              </h2>
+              <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-0.5 text-xs font-semibold text-amber-950">
+                Fake / Demo Only — No Real Funds
+              </span>
+            </div>
+
+            {deal.status !== "open" || remainingCapacity <= 0 ? (
+              <p className="mt-3 text-sm text-slate-700">
+                This deal is currently <strong>{deal.status}</strong> and has reached
+                its funding target. No additional simulated allocations can be placed.
+              </p>
+            ) : !user ? (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <p className="text-sm text-slate-700">
+                  Sign in with an Investor account to place a simulated allocation (min{" "}
+                  {formatCurrency(deal.minimumInvestment)}, remaining{" "}
+                  {formatCurrency(remainingCapacity)}).
+                </p>
+                <Link
+                  href="/login"
+                  className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+                >
+                  Sign In as Investor
+                </Link>
+              </div>
+            ) : user.role !== "investor" ? (
+              <p className="mt-3 text-sm text-slate-700">
+                You are signed in as a <strong>{user.role}</strong>. Switch to an{" "}
+                <strong>Investor</strong> account to run simulated allocations.
+              </p>
+            ) : (
+              <form onSubmit={handleSimulateInvest} className="mt-4 space-y-4">
+                <p className="text-sm text-slate-700">
+                  Remaining demo capacity:{" "}
+                  <strong>{formatCurrency(remainingCapacity)}</strong> • Minimum
+                  ticket: <strong>{formatCurrency(deal.minimumInvestment)}</strong>
+                </p>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="sim-invest-amount"
+                      className="mb-1.5 block text-sm font-medium text-slate-800"
+                    >
+                      Simulated Allocation Amount (USD)
+                    </label>
+                    <input
+                      id="sim-invest-amount"
+                      type="number"
+                      min={deal.minimumInvestment}
+                      max={remainingCapacity}
+                      step="1"
+                      required
+                      value={investAmount}
+                      onChange={(e) => setInvestAmount(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="sim-invest-note"
+                      className="mb-1.5 block text-sm font-medium text-slate-800"
+                    >
+                      Optional Note
+                    </label>
+                    <input
+                      id="sim-invest-note"
+                      type="text"
+                      maxLength={200}
+                      value={investNote}
+                      onChange={(e) => setInvestNote(e.target.value)}
+                      placeholder="e.g. Demo portfolio test"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    deal.minimumInvestment,
+                    Math.min(5000, remainingCapacity),
+                    Math.min(25000, remainingCapacity),
+                  ]
+                    .filter((v, idx, arr) => v >= deal.minimumInvestment && arr.indexOf(v) === idx)
+                    .map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setInvestAmount(String(preset))}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        {formatCurrency(preset)}
+                      </button>
+                    ))}
+                </div>
+
+                {investFeedback.message && (
+                  <div
+                    role={investFeedback.type === "error" ? "alert" : "status"}
+                    className={`rounded-lg border p-3 text-sm ${
+                      investFeedback.type === "error"
+                        ? "border-red-200 bg-red-50 text-red-800"
+                        : "border-emerald-300 bg-white text-emerald-900"
+                    }`}
+                  >
+                    {investFeedback.message}{" "}
+                    {investFeedback.type === "success" && (
+                      <Link
+                        href="/investor/dashboard"
+                        className="font-semibold text-blue-700 underline"
+                      >
+                        View in Portfolio →
+                      </Link>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={investing}
+                  className="rounded-lg bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                >
+                  {investing ? "Recording..." : "Simulate Investment (Demo)"}
+                </button>
+              </form>
+            )}
+          </section>
+
           <section aria-label="Asset and borrower summary" className="mt-10 border-t border-slate-200 pt-6">
             <h2 className="text-lg font-bold text-slate-900">
               Borrower & Collateral Overview
@@ -280,7 +473,8 @@ function DealDetailsContent() {
                 </h2>
                 <p className="mt-1 text-sm text-slate-700">
                   Inspect published loan summary, property, financial, and due-diligence
-                  document metadata. Requires an authenticated Investor or Admin account.
+                  document metadata. Requires an authenticated Investor, Admin, or
+                  associated Borrower account.
                 </p>
               </div>
               <Link
@@ -292,7 +486,7 @@ function DealDetailsContent() {
             </div>
           </section>
 
-          {/* Risk & MVP Boundary Disclosures (DEAL-005 & Page 14) */}
+          {/* Risk & MVP Boundary Disclosures */}
           <section
             aria-label="Risk disclosures"
             className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-5 text-xs leading-relaxed text-amber-950"
@@ -301,12 +495,10 @@ function DealDetailsContent() {
               Important Disclosures & Prototype Boundary
             </h2>
             <p className="mt-2">
-              Demonstration data only. Target APY, LTV, and funding progress figures are
-              synthetic and illustrative; they do not guarantee future returns or
-              represent a live securities offering. Private credit and commercial real
-              estate debt carry risks including principal loss, borrower default, and
-              illiquidity. No investment execution or payment processing is enabled in
-              this MVP.
+              Demonstration data only. Target APY, LTV, and simulated allocation figures
+              are synthetic and illustrative; they do not guarantee future returns or
+              represent a live securities offering. No real funds, payments, or custody
+              transfers occur in this prototype.
             </p>
           </section>
         </article>

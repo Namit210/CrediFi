@@ -36,7 +36,9 @@ export const getDealDocuments = async (req, res, next) => {
     const dealQuery =
       req.user.role === "admin"
         ? { _id: dealId }
-        : { _id: dealId, status: "open" };
+        : req.user.role === "borrower"
+          ? { _id: dealId, $or: [{ status: "open" }, { borrowerUser: req.user._id }] }
+          : { _id: dealId, status: "open" };
 
     const deal = await Deal.findOne(dealQuery).lean();
 

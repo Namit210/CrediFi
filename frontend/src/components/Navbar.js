@@ -28,19 +28,22 @@ export default function Navbar() {
   }
 
   const navItems = [
-    { href: "/marketplace", label: "Marketplace", badge: null },
-    { href: "/data-room", label: "Data Room", badge: null },
-    { href: "/investor/dashboard", label: "Portfolio", badge: "Preview" },
-    { href: "/borrower/dashboard", label: "Borrow", badge: "Preview" },
+    { href: "/marketplace", label: "Marketplace" },
+    { href: "/data-room", label: "Data Room" },
+    { href: "/investor/dashboard", label: "Portfolio" },
+    { href: "/borrower/dashboard", label: "Borrow" },
   ];
 
   if (user?.role === "admin") {
-    navItems.push({ href: "/admin/dashboard", label: "Admin", badge: "Preview" });
+    navItems.push({ href: "/admin/dashboard", label: "Admin" });
   }
 
   function isActive(href) {
     if (href === "/marketplace") {
-      return pathname === "/marketplace" || (pathname.startsWith("/marketplace/") && !pathname.endsWith("/data-room"));
+      return (
+        pathname === "/marketplace" ||
+        (pathname.startsWith("/marketplace/") && !pathname.endsWith("/data-room"))
+      );
     }
     if (href === "/data-room") {
       return pathname === "/data-room" || pathname.endsWith("/data-room");
@@ -51,28 +54,28 @@ export default function Navbar() {
   const dashboardHref = user ? DASHBOARD_BY_ROLE[user.role] || "/marketplace" : null;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[#e0e3e7] bg-white/95 backdrop-blur">
       <nav
         aria-label="Primary"
-        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-6"
       >
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900"
+            className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#1f1f1f]"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700 text-sm font-bold text-white">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0b57d0] text-sm font-semibold text-white">
               C
             </span>
             <span>CrediFi</span>
           </Link>
-          <span className="hidden rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800 border border-amber-200 sm:inline-block">
-            Prototype MVP
+          <span className="hidden rounded-full bg-[#f1f4f9] px-2.5 py-0.5 text-[11px] font-medium text-[#444746] sm:inline-block">
+            Demo
           </span>
         </div>
 
         {/* Desktop navigation */}
-        <ul className="hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-1.5 md:flex">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -80,18 +83,13 @@ export default function Navbar() {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex items-center gap-1.5 border-b-2 py-1 text-sm font-medium transition ${
+                  className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-medium transition ${
                     active
-                      ? "border-blue-700 text-blue-700"
-                      : "border-transparent text-slate-700 hover:text-blue-700"
+                      ? "bg-[#d3e3fd] text-[#041e49]"
+                      : "text-[#444746] hover:bg-[#f1f4f9] hover:text-[#1f1f1f]"
                   }`}
                 >
-                  <span>{item.label}</span>
-                  {item.badge && (
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-                      {item.badge}
-                    </span>
-                  )}
+                  {item.label}
                 </Link>
               </li>
             );
@@ -99,46 +97,48 @@ export default function Navbar() {
         </ul>
 
         {/* Desktop Auth Controls + Mobile Menu Button */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {loading ? (
-            <span className="text-xs text-slate-500" aria-live="polite">
+            <span className="text-xs text-[#444746]" aria-live="polite">
               Checking session...
             </span>
           ) : user ? (
             <div className="hidden items-center gap-3 md:flex">
-              <div className="text-right">
-                <p className="text-sm font-medium text-slate-900">{user.name}</p>
-                <p className="text-xs capitalize text-slate-500">{user.role}</p>
+              <div className="flex items-center gap-2 rounded-full bg-[#f1f4f9] py-1 pl-3 pr-2.5">
+                <span className="text-xs font-medium text-[#1f1f1f]">{user.name}</span>
+                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium capitalize text-[#444746]">
+                  {user.role}
+                </span>
               </div>
 
               {dashboardHref && (
                 <Link
                   href={dashboardHref}
-                  className="rounded-lg bg-blue-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                  className="rounded-full bg-[#0b57d0] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#0842a0]"
                 >
-                  Dashboard
+                  Console
                 </Link>
               )}
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded-full border border-[#dadce0] bg-white px-4 py-2 text-sm font-medium text-[#444746] transition hover:bg-[#f1f4f9] hover:text-[#1f1f1f]"
               >
                 Logout
               </button>
             </div>
           ) : (
-            <div className="hidden items-center gap-3 md:flex">
+            <div className="hidden items-center gap-2 md:flex">
               <Link
                 href="/login"
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-blue-700"
+                className="rounded-full px-4 py-2 text-sm font-medium text-[#0b57d0] transition hover:bg-[#f1f4f9]"
               >
-                Sign In
+                Sign in
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                className="rounded-full bg-[#0b57d0] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#0842a0]"
               >
                 Register
               </Link>
@@ -150,9 +150,9 @@ export default function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="primary-mobile-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 md:hidden"
+            className="inline-flex min-h-[40px] items-center rounded-full border border-[#dadce0] px-4 py-1.5 text-sm font-medium text-[#444746] hover:bg-[#f1f4f9] md:hidden"
           >
-            <span>{menuOpen ? "Close" : "Menu"}</span>
+            {menuOpen ? "Close" : "Menu"}
           </button>
         </div>
       </nav>
@@ -161,9 +161,9 @@ export default function Navbar() {
       {menuOpen && (
         <div
           id="primary-mobile-menu"
-          className="border-t border-slate-200 bg-white px-6 py-4 md:hidden"
+          className="border-t border-[#e0e3e7] bg-white px-5 py-4 md:hidden"
         >
-          <ul className="space-y-2">
+          <ul className="space-y-1">
             {navItems.map((item) => {
               const active = isActive(item.href);
               return (
@@ -172,65 +172,60 @@ export default function Navbar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium ${
+                    className={`block rounded-full px-4 py-2.5 text-sm font-medium ${
                       active
-                        ? "bg-blue-50 text-blue-700"
-                        : "text-slate-700 hover:bg-slate-50"
+                        ? "bg-[#d3e3fd] text-[#041e49]"
+                        : "text-[#444746] hover:bg-[#f1f4f9]"
                     }`}
                   >
-                    <span>{item.label}</span>
-                    {item.badge && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
-                        {item.badge}
-                      </span>
-                    )}
+                    {item.label}
                   </Link>
                 </li>
               );
             })}
           </ul>
 
-          <div className="mt-4 border-t border-slate-200 pt-4">
+          <div className="mt-4 border-t border-[#e0e3e7] pt-4">
             {loading ? (
-              <p className="text-sm text-slate-500">Checking session...</p>
+              <p className="text-sm text-[#444746]">Checking session...</p>
             ) : user ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{user.name}</p>
-                    <p className="text-xs capitalize text-slate-500">{user.role} account</p>
+                    <p className="text-sm font-medium text-[#1f1f1f]">{user.name}</p>
+                    <p className="text-xs capitalize text-[#444746]">{user.role} account</p>
                   </div>
                   {dashboardHref && (
                     <Link
                       href={dashboardHref}
                       onClick={() => setMenuOpen(false)}
-                      className="rounded-lg bg-blue-700 px-3.5 py-2 text-sm font-medium text-white"
+                      className="rounded-full bg-[#0b57d0] px-4 py-2 text-sm font-medium text-white"
                     >
-                      Dashboard
+                      Console
                     </Link>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="w-full rounded-full border border-[#dadce0] px-4 py-2.5 text-sm font-medium text-[#444746] hover:bg-[#f1f4f9]"
                 >
                   Logout
                 </button>
               </div>
             ) : (
-              <div className="flex gap-3">
+              <div className="flex gap-2.5">
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700"
+                  className="flex-1 rounded-full border border-[#dadce0] px-4 py-2.5 text-center text-sm font-medium text-[#0b57d0]"
                 >
-                  Sign In
+                  Sign in
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMenuOpen(false)}
-                  className="flex-1 rounded-lg bg-blue-700 px-4 py-2.5 text-center text-sm font-medium text-white"
+                  className="flex-1 rounded-full bg-[#0b57d0] px-4 py-2.5 text-center text-sm font-medium text-white"
                 >
                   Register
                 </Link>

@@ -74,12 +74,11 @@ cd ../frontend && npm install
 
 ### 3. Seed Sample Data (Idempotent)
 
-Seed the three illustrative marketplace deals (`CRD-0042`, `CRD-0043`, `CRD-0044`) and their sample data-room metadata records:
+Seed the three illustrative marketplace deals (`CRD-0042`, `CRD-0043`, `CRD-0044`), sample data-room metadata records, and demo role accounts (`investor@credifi.demo`, `borrower@credifi.demo`, `admin@credifi.demo` with password `DemoPassword123!`):
 
 ```bash
 cd backend
-npm run seed
-npm run seed:documents
+npm run seed:all
 ```
 
 > Note: Seed scripts refuse to run when `NODE_ENV=production` unless `--force` is explicitly passed.
@@ -127,9 +126,17 @@ npm run build
 | `GET` | `/api/deals/stats` | Public (rate-limited) | Aggregate metrics across open deals |
 | `GET` | `/api/deals/:id` | Public (rate-limited) | Retrieve one open deal by ObjectId |
 | `GET` | `/api/documents/:dealId` | Authenticated (`investor`, `admin`, or linked `borrower`) | List published placeholder document metadata (excludes storage URLs) |
-| `GET` | `/api/investor/overview` | `investor` | Investor portal preview summary |
-| `GET` | `/api/borrower/overview` | `borrower` | Borrower portal preview summary |
-| `GET` | `/api/admin/overview` | `admin` | Admin operations preview summary |
+| `GET` | `/api/investor/overview` | `investor` | Investor simulated positions & summary |
+| `POST` | `/api/investor/investments` | `investor` | Record a simulated (fake) demo allocation on an open deal |
+| `GET` | `/api/borrower/overview` | `borrower` | Borrower submitted deals & summary |
+| `POST` | `/api/borrower/deals` | `borrower` | Submit a new deal (`pending_review`) |
+| `POST` | `/api/borrower/deals/:dealId/documents` | `borrower` | Attach placeholder document metadata to own deal |
+| `GET` | `/api/admin/overview` | `admin` | Admin deal pipeline, users & simulated volume overview |
+| `POST` | `/api/admin/deals` | `admin` | Create deal directly |
+| `PATCH` | `/api/admin/deals/:id/status` | `admin` | Approve/publish (`open`), close, decline, or mark funded |
+| `DELETE` | `/api/admin/deals/:id` | `admin` | Delete deal and associated demo records |
+| `GET` / `POST` | `/api/admin/deals/:dealId/documents` | `admin` | List or add placeholder document metadata |
+| `PATCH` | `/api/admin/documents/:docId` | `admin` | Toggle document `isPublished` or `visibility` |
 
 ## Known Limitations (MVP Scope Boundary)
 
