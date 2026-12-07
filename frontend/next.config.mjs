@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
+const backendUrl = process.env.BACKEND_URL
+  ? process.env.BACKEND_URL.replace(/\/+$/, "")
+  : "";
+
 const nextConfig = {
-  /* config options here */
   turbopack: {
     rules: {
       "*.css": {
@@ -8,6 +11,15 @@ const nextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    if (!backendUrl) return [];
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${backendUrl}/api/:path*`,
+      },
+    ];
   },
 };
 

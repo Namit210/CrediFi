@@ -14,13 +14,22 @@ const createToken = (userId) => {
   });
 };
 
-const getCookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
-  path: "/",
-  maxAge: 24 * 60 * 60 * 1000,
-});
+export const getCookieOptions = (req) => {
+  const isHttpsDeployment =
+    process.env.NODE_ENV === "production" ||
+    process.env.RENDER === "true" ||
+    req?.secure === true ||
+    req?.headers?.["x-forwarded-proto"] === "https" ||
+    (process.env.CLIENT_URL || "").startsWith("https://");
+
+  return {
+    httpOnly: true,
+    secure: isHttpsDeployment,
+    sameSite: isHttpsDeployment ? "none" : "lax",
+    path: "/",
+    maxAge: 24 * 60 * 60 * 1000,
+  };
+};
 
 const sanitizeUser = (user) => ({
   id: user._id,
@@ -68,7 +77,7 @@ export const register = async (req, res, next) => {
 
     const token = createToken(user._id);
 
-    res.cookie("token", token, getCookieOptions());
+    res.cookie("token", token, getCookieOptions(req));
 
     return res.status(201).json({
       success: true,
@@ -126,7 +135,7 @@ export const login = async (req, res, next) => {
 
     const token = createToken(user._id);
 
-    res.cookie("token", token, getCookieOptions());
+    res.cookie("token", token, getCookieOptions(req));
 
     return res.status(200).json({
       success: true,
@@ -140,12 +149,8 @@ export const login = async (req, res, next) => {
 
 // LOGOUT
 export const logout = (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+  const { maxAge: _maxAge, ...clearOptions } = getCookieOptions(req);
+  res.clearCookie("token", clearOptions);
 
   return res.status(200).json({
     success: true,

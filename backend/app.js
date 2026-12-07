@@ -15,13 +15,29 @@ import {
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(attachCorrelationId);
 app.use(express.json({ limit: "100kb" }));
 
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, "");
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      const corsError = new Error("Origin not allowed by CORS");
+      corsError.statusCode = 403;
+      corsError.code = "CORS_FORBIDDEN";
+      return callback(corsError);
+    },
     credentials: true,
   })
 );

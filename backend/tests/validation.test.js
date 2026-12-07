@@ -9,6 +9,7 @@ import {
   loginSchema,
   registerSchema,
 } from "../utils/validation.js";
+import { getCookieOptions } from "../controllers/authController.js";
 
 test("calculateFundingProgress guards zero/invalid targets and caps at 100%", () => {
   assert.equal(calculateFundingProgress(500, 1000), 50);
@@ -72,4 +73,42 @@ test("isValidObjectId and escapeRegex handle malformed inputs safely", () => {
   assert.equal(isValidObjectId("507f1f77bcf86cd799439011"), true);
   assert.equal(isValidObjectId("not-an-object-id"), false);
   assert.equal(escapeRegex("a+b(c)?[d]"), "a\\+b\\(c\\)\\?\\[d\\]");
+});
+
+test("getCookieOptions switches to SameSite=None and Secure for HTTPS/Render deployments", () => {
+  const prevEnv = process.env.NODE_ENV;
+  const prevClient = process.env.CLIENT_URL;
+  const prevRender = process.env.RENDER;
+
+  try {
+    process.env.NODE_ENV = "development";
+    process.env.CLIENT_URL = "http://localhost:3000";
+    delete process.env.RENDER;
+
+    const localOpts = getCookieOptions({ secure: false, headers: {} });
+    assert.equal(localOpts.httpOnly, true);
+    assert.equal(localOpts.secure, false);
+    assert.equal(localOpts.sameSite, "lax");
+    assert.equal(localOpts.path, "/");
+
+    process.env.NODE_ENV = "production";
+    process.env.CLIENT_URL = "https://credifi.vercel.app";
+
+    const prodOpts = getCookieOptions({
+      secure: true,
+      headers: { "x-forwarded-proto": "https" },
+    });
+    assert.equal(prodOpts.httpOnly, true);
+    assert.equal(prodOpts.secure, true);
+    assert.equal(prodOpts.sameSite, "none");
+    assert.equal(prodOpts.path, "/");
+  } finally {
+    process.env.NODE_ENV = prevEnv;
+    process.env.CLIENT_URL = prevClient;
+    if (prevRender === undefined) {
+      delete process.env.RENDER;
+    } else {
+      process.env.RENDER = prevRender;
+    }
+  }
 });
