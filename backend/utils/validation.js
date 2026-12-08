@@ -1,29 +1,130 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 
-export const registerSchema = z.object({
-  name: z
-    .string({ error: "Name is required" })
+const companyDetailsSchema = z.object({
+  legalCompanyName: z.string().trim().min(2, "Legal company name is required").max(150),
+  registrationCountry: z.string().trim().min(2, "Registration country is required").max(100),
+  businessEmail: z
+    .string()
     .trim()
-    .min(2, "Name must be at least 2 characters")
-    .max(100, "Name must be at most 100 characters"),
+    .toLowerCase()
+    .email("Business email must be a valid email address")
+    .max(254)
+    .optional()
+    .or(z.literal("")),
+  designation: z.string().trim().min(2, "Designation / role is required").max(100),
+});
+
+const investorProfileSchema = z.object({
+  investmentExperience: z.string().trim().min(1).max(120),
+  investmentInterests: z.array(z.string().trim().min(1).max(100)).min(1, "Select at least one investment interest").max(10),
+  investmentRange: z.string().trim().min(1).max(80),
+  preferredDuration: z.string().trim().min(1).max(80),
+  investmentObjectives: z.array(z.string().trim().min(1).max(100)).min(1, "Select at least one investment objective").max(10),
+  otherObjective: z.string().trim().max(200).optional().default(""),
+  riskPreference: z.string().trim().min(1).max(80),
+  referralSource: z.string().trim().max(120).optional().default(""),
+  referralCode: z.string().trim().max(60).optional().default(""),
+  additionalComments: z.string().trim().max(1000).optional().default(""),
+});
+
+const borrowerProfileSchema = z.object({
+  companyName: z.string().trim().min(2, "Company / business name is required").max(150),
+  registrationCountry: z.string().trim().min(2, "Business registration country is required").max(100),
+  designation: z.string().trim().min(2, "Designation is required").max(100),
+  financingPurpose: z.string().trim().min(2, "Financing purpose is required").max(120),
+  fundingRequirement: z.string().trim().min(2, "Funding requirement is required").max(80),
+  projectDescription: z.string().trim().min(10, "Project description must be at least 10 characters").max(3000),
+  propertyCountry: z.string().trim().min(2, "Property country is required").max(100),
+  propertyState: z.string().trim().min(1, "State / province is required").max(100),
+  propertyCity: z.string().trim().min(1, "Property city is required").max(100),
+  propertyAddress: z.string().trim().max(250).optional().default(""),
+  propertyType: z.string().trim().min(2, "Property type is required").max(80),
+  estimatedPropertyValue: z.object({
+    amount: z.coerce.number().min(0).max(100000000000),
+    currency: z.string().trim().toUpperCase().min(3).max(5).default("USD"),
+  }),
+  existingEquity: z.object({
+    amount: z.coerce.number().min(0).max(100000000000).nullable().optional(),
+    currency: z.string().trim().toUpperCase().min(3).max(5).default("USD"),
+    notDetermined: z.boolean().default(false),
+  }),
+  preferredLoanDuration: z.string().trim().min(1, "Preferred loan duration is required").max(80),
+  fundingTimeline: z.string().trim().min(1, "Funding timeline is required").max(80),
+  existingLiabilities: z.string().trim().max(500).optional().default(""),
+  previousFundraisingExperience: z.string().trim().max(500).optional().default(""),
+  referralSource: z.string().trim().max(120).optional().default(""),
+  referralCode: z.string().trim().max(60).optional().default(""),
+  additionalComments: z.string().trim().max(1000).optional().default(""),
+});
+
+const consentsSchema = z.object({
+  termsAccepted: z.literal(true, {
+    error: "You must agree to the Terms of Service",
+  }),
+  privacyAccepted: z.literal(true, {
+    error: "You must acknowledge the Privacy Policy",
+  }),
+  marketingOptIn: z.boolean().optional().default(false),
+});
+
+export const checkEmailSchema = z.object({
   email: z
     .string({ error: "Email is required" })
     .trim()
     .toLowerCase()
     .email("Please provide a valid email address")
     .max(254, "Email address is too long"),
-  password: z
-    .string({ error: "Password is required" })
-    .min(8, "Password must contain at least 8 characters")
-    .max(128, "Password must be at most 128 characters"),
-  role: z
-    .enum(["investor", "borrower"], {
-      error: "Invalid registration role. Allowed roles: investor, borrower",
-    })
-    .optional()
-    .default("investor"),
 });
+
+export const registerSchema = z
+  .object({
+    name: z
+      .string({ error: "Name is required" })
+      .trim()
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name must be at most 100 characters"),
+    email: z
+      .string({ error: "Email is required" })
+      .trim()
+      .toLowerCase()
+      .email("Please provide a valid email address")
+      .max(254, "Email address is too long"),
+    password: z
+      .string({ error: "Password is required" })
+      .min(8, "Password must contain at least 8 characters")
+      .max(128, "Password must be at most 128 characters"),
+    role: z
+      .enum(["investor", "borrower"], {
+        error: "Invalid registration role. Allowed roles: investor, borrower",
+      })
+      .optional()
+      .default("investor"),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[+0-9()\-\s]{7,25}$/, "Please enter a valid phone number")
+      .optional(),
+    countryOfResidence: z.string().trim().min(2).max(100).optional(),
+    customerType: z.enum(["individual", "company", "institution"]).optional(),
+    companyDetails: companyDetailsSchema.optional(),
+    investorProfile: investorProfileSchema.optional(),
+    borrowerProfile: borrowerProfileSchema.optional(),
+    consents: consentsSchema.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      (data.customerType === "company" || data.customerType === "institution") &&
+      data.consents &&
+      !data.companyDetails
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["companyDetails"],
+        message: "Company details are required for company or institutional accounts",
+      });
+    }
+  });
 
 export const loginSchema = z.object({
   email: z

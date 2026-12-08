@@ -310,3 +310,124 @@ describe("End-to-End Prototype Workflow: Borrower -> Admin -> Investor", () => {
     assert.equal(deleteRes.status, 200);
   });
 });
+
+describe("Customer Onboarding API (Email Check + Investor/Borrower Profiles)", () => {
+  test("POST /api/auth/check-email reports availability accurately", async () => {
+    const taken = await request("/auth/check-email", {
+      method: "POST",
+      body: { email: "i1@credifi.test" },
+    });
+    assert.equal(taken.status, 200);
+    assert.equal(taken.body.available, false);
+
+    const available = await request("/auth/check-email", {
+      method: "POST",
+      body: { email: "fresh.customer@credifi.test" },
+    });
+    assert.equal(available.status, 200);
+    assert.equal(available.body.available, true);
+
+    const invalid = await request("/auth/check-email", {
+      method: "POST",
+      body: { email: "not-an-email" },
+    });
+    assert.equal(invalid.status, 400);
+  });
+
+  test("Full Investor onboarding persists investorProfile and consents safely", async () => {
+    const res = await request("/auth/register", {
+      method: "POST",
+      body: {
+        name: "Onboarded Investor",
+        email: "onboard.investor@credifi.test",
+        password: "StrongPassword123",
+        role: "investor",
+        phone: "+1 512 555 0199",
+        countryOfResidence: "United States",
+        customerType: "company",
+        companyDetails: {
+          legalCompanyName: "Oakridge Capital LLC",
+          registrationCountry: "United States",
+          businessEmail: "ops@oakridge.test",
+          designation: "Managing Partner",
+        },
+        investorProfile: {
+          investmentExperience: "Experienced",
+          investmentInterests: ["Real Estate Debt", "Multifamily Property Loans"],
+          investmentRange: "$25,000 – $100,000",
+          preferredDuration: "12–18 months",
+          investmentObjectives: ["Regular Income", "Portfolio Diversification"],
+          riskPreference: "Moderate",
+          referralSource: "LinkedIn",
+        },
+        consents: {
+          termsAccepted: true,
+          privacyAccepted: true,
+          marketingOptIn: false,
+        },
+      },
+    });
+
+    assert.equal(res.status, 201);
+    assert.equal(res.body.user.role, "investor");
+    assert.equal(res.body.user.onboardingCompleted, true);
+    assert.equal(res.body.user.password, undefined);
+
+    const saved = await User.findOne({ email: "onboard.investor@credifi.test" }).lean();
+    assert.equal(saved.customerType, "company");
+    assert.equal(saved.companyDetails.legalCompanyName, "Oakridge Capital LLC");
+    assert.equal(saved.investorProfile.riskPreference, "Moderate");
+    assert.equal(saved.borrowerProfile, undefined);
+    assert.equal(saved.consents.termsAccepted, true);
+  });
+
+  test("Full Borrower onboarding persists borrowerProfile and ignores investor fields", async () => {
+    const res = await request("/auth/register", {
+      method: "POST",
+      body: {
+        name: "Onboarded Borrower",
+        email: "onboard.borrower@credifi.test",
+        password: "StrongPassword123",
+        role: "borrower",
+        phone: "+1 305 555 0144",
+        countryOfResidence: "United States",
+        customerType: "company",
+        companyDetails: {
+          legalCompanyName: "Sunbelt Holdings LLC",
+          registrationCountry: "United States",
+          designation: "Founder",
+        },
+        borrowerProfile: {
+          companyName: "Sunbelt Holdings LLC",
+          registrationCountry: "United States",
+          designation: "Founder",
+          financingPurpose: "Bridge Financing",
+          fundingRequirement: "$1 Million – $5 Million",
+          projectDescription: "Refinancing and light value-add renovation of a 36-unit multifamily asset.",
+          propertyCountry: "United States",
+          propertyState: "Florida",
+          propertyCity: "Tampa",
+          propertyType: "Multifamily",
+          estimatedPropertyValue: { amount: 4500000, currency: "USD" },
+          existingEquity: { amount: null, currency: "USD", notDetermined: true },
+          preferredLoanDuration: "18–24 Months",
+          fundingTimeline: "Within 30 Days",
+        },
+        consents: {
+          termsAccepted: true,
+          privacyAccepted: true,
+          marketingOptIn: true,
+        },
+      },
+    });
+
+    assert.equal(res.status, 201);
+    assert.equal(res.body.user.role, "borrower");
+    assert.equal(res.body.user.onboardingCompleted, true);
+
+    const saved = await User.findOne({ email: "onboard.borrower@credifi.test" }).lean();
+    assert.equal(saved.borrowerProfile.propertyCity, "Tampa");
+    assert.equal(saved.borrowerProfile.existingEquity.notDetermined, true);
+    assert.equal(saved.investorProfile, undefined);
+  });
+});

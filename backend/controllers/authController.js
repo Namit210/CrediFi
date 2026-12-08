@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 
 import User from "../models/User.js";
 import {
+  checkEmailSchema,
   registerSchema,
   loginSchema,
   formatZodErrors,
@@ -36,7 +37,39 @@ const sanitizeUser = (user) => ({
   name: user.name,
   email: user.email,
   role: user.role,
+  isEmailVerified: Boolean(user.isEmailVerified),
+  customerType: user.customerType || "individual",
+  onboardingCompleted: Boolean(user.onboardingCompleted),
 });
+
+// CHECK EMAIL AVAILABILITY (for onboarding step validation)
+export const checkEmailAvailability = async (req, res, next) => {
+  try {
+    const parsed = checkEmailSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      const errors = formatZodErrors(parsed.error);
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: Object.values(errors)[0] || "Please provide a valid email address",
+        errors,
+      });
+    }
+
+    const exists = await User.exists({ email: parsed.data.email });
+
+    return res.status(200).json({
+      success: true,
+      available: !exists,
+      message: exists
+        ? "An account with this email already exists"
+        : "Email address is available",
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
 
 // REGISTER
 export const register = async (req, res, next) => {
@@ -54,7 +87,19 @@ export const register = async (req, res, next) => {
       });
     }
 
-    const { name, email, password, role } = parsed.data;
+    const {
+      name,
+      email,
+      password,
+      role,
+      phone,
+      countryOfResidence,
+      customerType,
+      companyDetails,
+      investorProfile,
+      borrowerProfile,
+      consents,
+    } = parsed.data;
 
     const existingUser = await User.findOne({ email }).lean();
 
@@ -68,12 +113,33 @@ export const register = async (req, res, next) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    const user = await User.create({
+    const userPayload = {
       name,
       email,
       password: hashedPassword,
       role,
-    });
+      ...(phone ? { phone } : {}),
+      ...(countryOfResidence ? { countryOfResidence } : {}),
+      ...(customerType ? { customerType } : {}),
+      ...(customerType && customerType !== "individual" && companyDetails
+        ? { companyDetails }
+        : {}),
+      ...(role === "investor" && investorProfile ? { investorProfile } : {}),
+      ...(role === "borrower" && borrowerProfile ? { borrowerProfile } : {}),
+      ...(consents
+        ? {
+            consents: {
+              ...consents,
+              consentedAt: new Date(),
+            },
+            onboardingCompleted: Boolean(
+              consents.termsAccepted && consents.privacyAccepted
+            ),
+          }
+        : {}),
+    };
+
+    const user = await User.create(userPayload);
 
     const token = createToken(user._id);
 

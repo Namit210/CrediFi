@@ -1,6 +1,11 @@
 import express from "express";
 
-import { register, login, logout } from "../controllers/authController.js";
+import {
+  checkEmailAvailability,
+  register,
+  login,
+  logout,
+} from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimit.js";
 
@@ -13,6 +18,7 @@ const authRateLimiter = createRateLimiter({
   keyPrefix: "auth",
 });
 
+router.post("/check-email", authRateLimiter, checkEmailAvailability);
 router.post("/register", authRateLimiter, register);
 router.post("/login", authRateLimiter, login);
 router.post("/logout", logout);
@@ -25,6 +31,9 @@ router.get("/me", protect, (req, res) => {
       name: req.user.name,
       email: req.user.email,
       role: req.user.role,
+      isEmailVerified: Boolean(req.user.isEmailVerified),
+      customerType: req.user.customerType || "individual",
+      onboardingCompleted: Boolean(req.user.onboardingCompleted),
     },
   });
 });
