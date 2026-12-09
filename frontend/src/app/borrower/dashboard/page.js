@@ -13,10 +13,10 @@ import {
 
 const STATUS_CHIP = {
   pending_review: "bg-[#fef7e0] text-[#b06000]",
-  draft: "bg-[#f1f3f4] text-[#444746]",
-  open: "bg-[#e6f4ea] text-[#137333]",
-  funded: "bg-[#d3e3fd] text-[#041e49]",
-  closed: "bg-[#f1f3f4] text-[#5f6368]",
+  draft: "bg-[#f1f3f4] text-[#5c5f66]",
+  open: "bg-[#e8f6ee] text-[#16794c]",
+  funded: "bg-[#f2ecff] text-[#4b29d6]",
+  closed: "bg-[#f1f3f4] text-[#5c5f66]",
   declined: "bg-[#fce8e6] text-[#c5221f]",
 };
 
@@ -149,77 +149,112 @@ export default function BorrowerDashboard() {
 
   return (
     <ProtectedRoute role="borrower">
-      <main className="flex-1 bg-[#f8f9fa] px-6 py-10">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-3xl font-semibold text-[#1f1f1f]">
-                Borrower Portal
-              </h1>
-              <span className="rounded-full bg-[#fef7e0] px-3 py-0.5 text-xs font-medium text-[#b06000]">
-                Demo
-              </span>
+      <main className="flex-1 bg-[#faf9fd]">
+        <section className="bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_45%,_#faf9fd_90%)] px-6 pb-8 pt-10">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h1 className="text-3xl font-semibold text-[#141416]">
+                    Welcome, {user?.name ?? "Borrower"}!
+                  </h1>
+                  <span className="rounded-full bg-[#f2ecff] px-3 py-0.5 text-xs font-medium text-[#5e3bee]">
+                    Borrower Portal
+                  </span>
+                </div>
+                <p className="mt-1.5 text-sm text-[#5c5f66]">
+                  {user?.email} • Originate financing proposals and track review status
+                </p>
+              </div>
+
+              <Link
+                href="/marketplace"
+                className="rounded-full border border-[#e2e2ea] bg-white px-5 py-2.5 text-sm font-medium text-[#141416] hover:bg-[#f7f5fc]"
+              >
+                View Marketplace
+              </Link>
             </div>
-            <p className="mt-1.5 text-sm text-[#444746]">
-              {user?.name ?? "Borrower"} • {user?.email}
-            </p>
+
+            {overview?.notice && (
+              <div
+                role="note"
+                className="rounded-2xl border border-[#e6e0f8] bg-white/80 px-4 py-3 text-xs text-[#5c5f66] sm:text-sm"
+              >
+                {overview.notice}
+              </div>
+            )}
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-2xl border border-[#f6aea9] bg-[#fce8e6] p-4 text-sm text-[#c5221f]"
+              >
+                {error}
+              </p>
+            )}
+
+            {/* 3-Card Hero Summary Row matching Landing Theme */}
+            <section
+              aria-label="Borrower summary metrics"
+              className="grid gap-5 md:grid-cols-3"
+            >
+              <div className="flex flex-col justify-between rounded-3xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-6 text-white shadow-[0_18px_40px_rgba(98,60,234,0.22)]">
+                <div className="flex items-center justify-between text-xs text-white/80">
+                  <span>Simulated Capital Raised</span>
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px]">
+                    USD
+                  </span>
+                </div>
+                <div className="my-5">
+                  <p className="text-3xl font-semibold sm:text-4xl">
+                    {formatCurrency(overview?.summary?.totalRaised ?? 0)}
+                  </p>
+                  <p className="mt-1 text-xs text-white/80">
+                    Across {overview?.summary?.associatedFacilities ?? 0} submitted
+                    deal{overview?.summary?.associatedFacilities === 1 ? "" : "s"}
+                  </p>
+                </div>
+                <div className="flex justify-between border-t border-white/15 pt-3 text-xs text-white/90">
+                  <span>Live Open Deals</span>
+                  <span className="font-semibold">
+                    {overview?.summary?.openDeals ?? 0}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.04)]">
+                <span className="text-xs font-medium text-[#5c5f66]">
+                  Pending Admin Review
+                </span>
+                <p className="my-4 text-4xl font-semibold text-[#b06000]">
+                  {overview?.summary?.pendingDeals ?? 0}
+                </p>
+                <p className="text-xs text-[#757882]">
+                  New proposals stay in review until an Admin publishes them.
+                </p>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.04)]">
+                <span className="text-xs font-medium text-[#5c5f66]">
+                  Active Marketplace Deals
+                </span>
+                <p className="my-4 text-4xl font-semibold text-[#16794c]">
+                  {overview?.summary?.openDeals ?? 0}
+                </p>
+                <p className="text-xs text-[#757882]">
+                  Visible to investors for simulated allocation & Data Room viewing.
+                </p>
+              </div>
+            </section>
           </div>
+        </section>
 
-          {overview?.notice && (
-            <div
-              role="note"
-              className="rounded-2xl border border-[#e0e3e7] bg-[#f1f4f9] px-4 py-3 text-sm text-[#444746]"
-            >
-              {overview.notice}
-            </div>
-          )}
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-2xl border border-[#f6aea9] bg-[#fce8e6] p-4 text-sm text-[#c5221f]"
-            >
-              {error}
-            </p>
-          )}
-
-          <section
-            aria-label="Borrower summary metrics"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">Submitted Deals</p>
-              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
-                {overview?.summary?.associatedFacilities ?? 0}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">Pending Review</p>
-              <p className="mt-2 text-3xl font-semibold text-[#b06000]">
-                {overview?.summary?.pendingDeals ?? 0}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">Live Open Deals</p>
-              <p className="mt-2 text-3xl font-semibold text-[#137333]">
-                {overview?.summary?.openDeals ?? 0}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">
-                Simulated Raised
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
-                {formatCurrency(overview?.summary?.totalRaised ?? 0)}
-              </p>
-            </div>
-          </section>
-
-          <section className="rounded-3xl border border-[#e0e3e7] bg-white p-6 sm:p-8">
-            <h2 className="text-lg font-semibold text-[#1f1f1f]">
+        <div className="mx-auto max-w-6xl space-y-8 px-6 pb-14 pt-4">
+          <section className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)] sm:p-8">
+            <h2 className="text-lg font-semibold text-[#141416]">
               Post a New Financing Deal
             </h2>
-            <p className="mt-1 text-sm text-[#444746]">
+            <p className="mt-1 text-sm text-[#5c5f66]">
               Submit a deal proposal for Admin review and Marketplace publishing.
             </p>
 
@@ -231,7 +266,7 @@ export default function BorrowerDashboard() {
               <div className="sm:col-span-2">
                 <label
                   htmlFor="deal-title"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Deal Title *
                 </label>
@@ -244,14 +279,14 @@ export default function BorrowerDashboard() {
                   value={dealForm.title}
                   onChange={handleDealChange}
                   placeholder="e.g. Seattle Mixed-Use Bridge Facility"
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="deal-borrower-name"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Borrowing Entity Name
                 </label>
@@ -262,14 +297,14 @@ export default function BorrowerDashboard() {
                   value={dealForm.borrowerName}
                   onChange={handleDealChange}
                   placeholder={user?.name || "Entity LLC"}
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="deal-asset-type"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Asset Class *
                 </label>
@@ -278,7 +313,7 @@ export default function BorrowerDashboard() {
                   name="assetType"
                   value={dealForm.assetType}
                   onChange={handleDealChange}
-                  className="w-full rounded-xl border border-[#dadce0] bg-white px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 >
                   <option value="multifamily">Multifamily</option>
                   <option value="commercial">Commercial</option>
@@ -291,7 +326,7 @@ export default function BorrowerDashboard() {
               <div>
                 <label
                   htmlFor="deal-location"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Property Location *
                 </label>
@@ -303,14 +338,14 @@ export default function BorrowerDashboard() {
                   value={dealForm.location}
                   onChange={handleDealChange}
                   placeholder="e.g. Seattle, Washington, USA"
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="deal-apy"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Target APY (%) *
                 </label>
@@ -324,14 +359,14 @@ export default function BorrowerDashboard() {
                   required
                   value={dealForm.targetAPY}
                   onChange={handleDealChange}
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="deal-duration"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Term (Months) *
                 </label>
@@ -344,14 +379,14 @@ export default function BorrowerDashboard() {
                   required
                   value={dealForm.durationMonths}
                   onChange={handleDealChange}
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="deal-target"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Target Raise (USD) *
                 </label>
@@ -363,14 +398,14 @@ export default function BorrowerDashboard() {
                   required
                   value={dealForm.targetAmount}
                   onChange={handleDealChange}
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="deal-min"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Min Allocation (USD) *
                 </label>
@@ -382,14 +417,14 @@ export default function BorrowerDashboard() {
                   required
                   value={dealForm.minimumInvestment}
                   onChange={handleDealChange}
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="deal-ltv"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   LTV (%) *
                 </label>
@@ -403,14 +438,14 @@ export default function BorrowerDashboard() {
                   required
                   value={dealForm.LTV}
                   onChange={handleDealChange}
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div className="sm:col-span-2 lg:col-span-3">
                 <label
                   htmlFor="deal-description"
-                  className="mb-1.5 block text-xs font-medium text-[#444746]"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Summary & Collateral Description
                 </label>
@@ -421,7 +456,7 @@ export default function BorrowerDashboard() {
                   value={dealForm.description}
                   onChange={handleDealChange}
                   placeholder="Describe the property, use of proceeds, and collateral structure."
-                  className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm text-[#1f1f1f]"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
@@ -431,7 +466,7 @@ export default function BorrowerDashboard() {
                   className={`sm:col-span-2 lg:col-span-3 rounded-2xl border px-4 py-3 text-sm ${
                     dealFeedback.type === "error"
                       ? "border-[#f6aea9] bg-[#fce8e6] text-[#c5221f]"
-                      : "border-[#ceead6] bg-[#e6f4ea] text-[#137333]"
+                      : "border-[#ceead6] bg-[#e8f6ee] text-[#16794c]"
                   }`}
                 >
                   {dealFeedback.message}
@@ -442,7 +477,7 @@ export default function BorrowerDashboard() {
                 <button
                   type="submit"
                   disabled={submittingDeal}
-                  className="rounded-full bg-[#0b57d0] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0842a0] disabled:opacity-50"
+                  className="rounded-full bg-[#141416] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-[#2a2a30] disabled:opacity-50"
                 >
                   {submittingDeal ? "Submitting..." : "Submit Deal for Review"}
                 </button>
@@ -450,13 +485,13 @@ export default function BorrowerDashboard() {
             </form>
           </section>
 
-          <section className="rounded-3xl border border-[#e0e3e7] bg-white p-6 sm:p-8">
-            <h2 className="text-lg font-semibold text-[#1f1f1f]">My Posted Deals</h2>
+          <section className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)] sm:p-8">
+            <h2 className="text-lg font-semibold text-[#141416]">My Posted Deals</h2>
 
             {loadingData ? (
-              <p className="mt-4 text-sm text-[#5f6368]">Loading your deals...</p>
+              <p className="mt-4 text-sm text-[#5c5f66]">Loading your deals...</p>
             ) : deals.length === 0 ? (
-              <p className="mt-4 text-sm text-[#444746]">
+              <p className="mt-4 text-sm text-[#5c5f66]">
                 You haven&apos;t posted any deals yet.
               </p>
             ) : (
@@ -469,29 +504,29 @@ export default function BorrowerDashboard() {
                   return (
                     <article
                       key={deal._id}
-                      className="rounded-2xl border border-[#e0e3e7] bg-[#f8f9fa] p-5"
+                      className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-[#0b57d0]">
+                            <span className="font-mono text-xs font-medium text-[#5e3bee]">
                               {deal.dealCode}
                             </span>
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                                STATUS_CHIP[deal.status] || "bg-[#f1f3f4] text-[#444746]"
+                                STATUS_CHIP[deal.status] || "bg-[#f1f3f4] text-[#5c5f66]"
                               }`}
                             >
                               {deal.status.replace("_", " ")}
                             </span>
-                            <span className="rounded-full bg-white px-2.5 py-0.5 text-xs text-[#444746]">
+                            <span className="rounded-full bg-white px-2.5 py-0.5 text-xs text-[#5c5f66]">
                               {formatAssetType(deal.assetType)}
                             </span>
                           </div>
-                          <h3 className="mt-2 text-lg font-semibold text-[#1f1f1f]">
+                          <h3 className="mt-2 text-lg font-semibold text-[#141416]">
                             {deal.title}
                           </h3>
-                          <p className="text-xs text-[#444746]">
+                          <p className="text-xs text-[#5c5f66]">
                             {deal.location} • {deal.targetAPY}% Target APY •{" "}
                             {deal.durationMonths} mo • {deal.LTV}% LTV
                           </p>
@@ -506,7 +541,7 @@ export default function BorrowerDashboard() {
                               );
                               setDocFeedback({ type: "", message: "" });
                             }}
-                            className="rounded-full border border-[#dadce0] bg-white px-4 py-1.5 text-xs font-medium text-[#444746] hover:bg-[#f1f4f9]"
+                            className="rounded-full border border-[#e2e2ea] bg-white px-4 py-1.5 text-xs font-medium text-[#5c5f66] hover:bg-[#f7f5fc]"
                           >
                             {docDealId === deal._id
                               ? "Close Doc Form"
@@ -515,7 +550,7 @@ export default function BorrowerDashboard() {
 
                           <Link
                             href={`/marketplace/${deal._id}/data-room`}
-                            className="rounded-full border border-[#dadce0] bg-white px-4 py-1.5 text-xs font-medium text-[#0b57d0] hover:bg-[#f1f4f9]"
+                            className="rounded-full border border-[#e2e2ea] bg-white px-4 py-1.5 text-xs font-medium text-[#5e3bee] hover:bg-[#f2ecff]"
                           >
                             Data Room
                           </Link>
@@ -523,7 +558,7 @@ export default function BorrowerDashboard() {
                           {deal.status === "open" && (
                             <Link
                               href={`/marketplace/${deal._id}`}
-                              className="rounded-full bg-[#0b57d0] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#0842a0]"
+                              className="rounded-full bg-[#141416] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#2a2a30]"
                             >
                               View Live
                             </Link>
@@ -532,16 +567,18 @@ export default function BorrowerDashboard() {
                       </div>
 
                       <div className="mt-4">
-                        <div className="flex justify-between text-xs text-[#444746]">
+                        <div className="flex justify-between text-xs text-[#5c5f66]">
                           <span>
                             Simulated Funding: {formatCurrency(deal.fundedAmount)} /{" "}
                             {formatCurrency(deal.targetAmount)}
                           </span>
-                          <span className="font-medium">{progress.toFixed(0)}%</span>
+                          <span className="font-medium text-[#141416]">
+                            {progress.toFixed(0)}%
+                          </span>
                         </div>
-                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#e0e3e7]">
+                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#e8e3f8]">
                           <div
-                            className="h-full rounded-full bg-[#0b57d0]"
+                            className="h-full rounded-full bg-[#6d4aff]"
                             style={{ width: `${progress}%` }}
                           />
                         </div>
@@ -550,16 +587,16 @@ export default function BorrowerDashboard() {
                       {docDealId === deal._id && (
                         <form
                           onSubmit={handleDocSubmit}
-                          className="mt-5 grid gap-3 rounded-2xl border border-[#e0e3e7] bg-white p-4 sm:grid-cols-2"
+                          className="mt-5 grid gap-3 rounded-2xl border border-[#ececf1] bg-white p-4 sm:grid-cols-2"
                         >
-                          <h4 className="sm:col-span-2 text-sm font-medium text-[#1f1f1f]">
+                          <h4 className="sm:col-span-2 text-sm font-medium text-[#141416]">
                             Attach Placeholder Document Metadata
                           </h4>
 
                           <div>
                             <label
                               htmlFor="borrower-doc-title"
-                              className="mb-1 block text-xs font-medium text-[#444746]"
+                              className="mb-1 block text-xs font-medium text-[#5c5f66]"
                             >
                               Title *
                             </label>
@@ -571,14 +608,14 @@ export default function BorrowerDashboard() {
                               onChange={(e) =>
                                 setDocForm((p) => ({ ...p, title: e.target.value }))
                               }
-                              className="w-full rounded-xl border border-[#dadce0] px-3 py-2 text-sm"
+                              className="w-full rounded-xl border border-[#e2e2ea] px-3 py-2 text-sm"
                             />
                           </div>
 
                           <div>
                             <label
                               htmlFor="borrower-doc-category"
-                              className="mb-1 block text-xs font-medium text-[#444746]"
+                              className="mb-1 block text-xs font-medium text-[#5c5f66]"
                             >
                               Category *
                             </label>
@@ -588,7 +625,7 @@ export default function BorrowerDashboard() {
                               onChange={(e) =>
                                 setDocForm((p) => ({ ...p, category: e.target.value }))
                               }
-                              className="w-full rounded-xl border border-[#dadce0] bg-white px-3 py-2 text-sm"
+                              className="w-full rounded-xl border border-[#e2e2ea] bg-white px-3 py-2 text-sm"
                             >
                               <option value="loan_summary">Loan Summary</option>
                               <option value="property">Property</option>
@@ -602,7 +639,7 @@ export default function BorrowerDashboard() {
                           <div>
                             <label
                               htmlFor="borrower-doc-filename"
-                              className="mb-1 block text-xs font-medium text-[#444746]"
+                              className="mb-1 block text-xs font-medium text-[#5c5f66]"
                             >
                               Placeholder Filename *
                             </label>
@@ -615,14 +652,14 @@ export default function BorrowerDashboard() {
                                 setDocForm((p) => ({ ...p, fileName: e.target.value }))
                               }
                               placeholder="e.g. appraisal-demo.pdf"
-                              className="w-full rounded-xl border border-[#dadce0] px-3 py-2 text-sm"
+                              className="w-full rounded-xl border border-[#e2e2ea] px-3 py-2 text-sm"
                             />
                           </div>
 
                           <div>
                             <label
                               htmlFor="borrower-doc-desc"
-                              className="mb-1 block text-xs font-medium text-[#444746]"
+                              className="mb-1 block text-xs font-medium text-[#5c5f66]"
                             >
                               Short Description
                             </label>
@@ -636,7 +673,7 @@ export default function BorrowerDashboard() {
                                   description: e.target.value,
                                 }))
                               }
-                              className="w-full rounded-xl border border-[#dadce0] px-3 py-2 text-sm"
+                              className="w-full rounded-xl border border-[#e2e2ea] px-3 py-2 text-sm"
                             />
                           </div>
 
@@ -646,7 +683,7 @@ export default function BorrowerDashboard() {
                               className={`sm:col-span-2 rounded-xl p-2.5 text-xs ${
                                 docFeedback.type === "error"
                                   ? "bg-[#fce8e6] text-[#c5221f]"
-                                  : "bg-[#e6f4ea] text-[#137333]"
+                                  : "bg-[#e8f6ee] text-[#16794c]"
                               }`}
                             >
                               {docFeedback.message}
@@ -657,7 +694,7 @@ export default function BorrowerDashboard() {
                             <button
                               type="submit"
                               disabled={submittingDoc}
-                              className="rounded-full bg-[#0b57d0] px-5 py-2 text-xs font-medium text-white hover:bg-[#0842a0] disabled:opacity-50"
+                              className="rounded-full bg-[#141416] px-5 py-2 text-xs font-medium text-white hover:bg-[#2a2a30] disabled:opacity-50"
                             >
                               {submittingDoc ? "Saving..." : "Save Metadata"}
                             </button>

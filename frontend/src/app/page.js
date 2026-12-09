@@ -1,5 +1,5 @@
-import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
+import LandingPageView from "@/components/LandingPageView";
 
 export default function HomePage() {
-  return <OnboardingFlow />;
+  return <LandingPageView />;
 }

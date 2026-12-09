@@ -185,68 +185,77 @@ function MarketplaceContent() {
   }
 
   return (
-    <main className="flex-1 bg-slate-50 px-6 py-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">
-              Investment Marketplace
-            </h1>
-            <p className="mt-2 text-slate-600">
-              Discover illustrative private credit and commercial real estate lending opportunities.
-            </p>
+    <main className="flex-1 bg-[#faf9fd]">
+      {/* Soft Lavender Header Band */}
+      <section className="bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_45%,_#faf9fd_90%)] px-6 pb-8 pt-10">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span className="inline-block rounded-full bg-[#f2ecff] px-3 py-1 text-xs font-medium text-[#5e3bee]">
+                Private Credit & CRE
+              </span>
+              <h1 className="mt-3 text-3xl font-semibold text-[#141416] sm:text-4xl">
+                Investment Marketplace
+              </h1>
+              <p className="mt-2 text-sm text-[#5c5f66] sm:text-base">
+                Discover illustrative private credit and commercial real estate lending
+                opportunities.
+              </p>
+            </div>
+            <span className="rounded-full border border-[#e6e0f8] bg-white/80 px-3.5 py-1 text-xs font-medium text-[#5c5f66]">
+              Synthetic Demo Data ({statsMeta.currency})
+            </span>
           </div>
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
-            Synthetic Demo Data ({statsMeta.currency})
-          </span>
+
+          {/* Marketplace Statistics */}
+          {stats && (
+            <section
+              aria-label="Marketplace aggregate metrics"
+              className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
+            >
+              <div className="rounded-2xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-5 text-white shadow-[0_14px_30px_rgba(98,60,234,0.2)]">
+                <p className="text-xs text-white/80">Target Funding</p>
+                <p className="mt-2 text-2xl font-semibold">
+                  {formatCurrency(stats.totalTargetFunding, statsMeta.currency)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
+                <p className="text-xs text-[#757882]">Open Deals</p>
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
+                  {stats.totalDeals}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
+                <p className="text-xs text-[#757882]">Total Funded</p>
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
+                  {formatCurrency(stats.totalFunded, statsMeta.currency)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
+                <p className="text-xs text-[#757882]">Average Target APY</p>
+                <p className="mt-2 text-2xl font-semibold text-[#16794c]">
+                  {stats.averageAPY}%
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
+                <p className="text-xs text-[#757882]">Average LTV</p>
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
+                  {stats.averageLTV}%
+                </p>
+              </div>
+            </section>
+          )}
         </div>
+      </section>
 
-        {/* Marketplace Statistics */}
-        {stats && (
-          <section
-            aria-label="Marketplace aggregate metrics"
-            className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5"
-          >
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Open Deals</p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {stats.totalDeals}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Target Funding</p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {formatCurrency(stats.totalTargetFunding, statsMeta.currency)}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Total Funded</p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {formatCurrency(stats.totalFunded, statsMeta.currency)}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Average Target APY</p>
-              <p className="mt-2 text-2xl font-bold text-emerald-700">
-                {stats.averageAPY}%
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Average LTV</p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {stats.averageLTV}%
-              </p>
-            </div>
-          </section>
-        )}
-
+      <div className="mx-auto max-w-7xl px-6 pb-14 pt-2">
         {/* Search and Filters */}
-        <section className="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+        <section className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)]">
+          <h2 className="mb-4 text-base font-semibold text-[#141416]">
             Find Investment Opportunities
           </h2>
 
@@ -258,7 +267,7 @@ function MarketplaceContent() {
               <div>
                 <label
                   htmlFor="marketplace-search"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Search
                 </label>
@@ -272,14 +281,14 @@ function MarketplaceContent() {
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="marketplace-asset-type"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Asset Type
                 </label>
@@ -288,7 +297,7 @@ function MarketplaceContent() {
                   name="assetType"
                   value={assetType}
                   onChange={(e) => setAssetType(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 >
                   <option value="all">All Asset Types</option>
                   <option value="multifamily">Multifamily</option>
@@ -302,7 +311,7 @@ function MarketplaceContent() {
               <div>
                 <label
                   htmlFor="marketplace-min-apy"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Minimum Target APY
                 </label>
@@ -311,7 +320,7 @@ function MarketplaceContent() {
                   name="minAPY"
                   value={minAPY}
                   onChange={(e) => setMinAPY(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 >
                   <option value="all">Any APY</option>
                   <option value="8">8% or higher</option>
@@ -324,7 +333,7 @@ function MarketplaceContent() {
               <div>
                 <label
                   htmlFor="marketplace-sort"
-                  className="mb-2 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                 >
                   Sort By
                 </label>
@@ -333,7 +342,7 @@ function MarketplaceContent() {
                   name="sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                  className="w-full rounded-2xl border border-[#e2e2ea] bg-[#faf9fd] px-3.5 py-2.5 text-sm text-[#141416]"
                 >
                   <option value="newest">Newest First</option>
                   <option value="apy-high">Highest APY</option>
@@ -348,7 +357,7 @@ function MarketplaceContent() {
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="rounded-full border border-[#e2e2ea] px-4 py-2 text-xs font-medium text-[#5c5f66] hover:bg-[#f7f5fc]"
             >
               Reset Filters
             </button>
@@ -357,36 +366,36 @@ function MarketplaceContent() {
 
         {/* Results */}
         <div className="mt-8 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="text-xl font-semibold text-[#141416]">
             Available Opportunities
           </h2>
 
-          <span role="status" aria-live="polite" className="text-sm text-slate-600">
+          <span role="status" aria-live="polite" className="text-sm text-[#757882]">
             {filteredDeals.length} of {deals.length} deals
           </span>
         </div>
 
         {deals.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-10 text-center">
-            <h3 className="font-semibold text-slate-900">
+          <div className="mt-6 rounded-3xl border border-[#ececf1] bg-white p-10 text-center">
+            <h3 className="font-semibold text-[#141416]">
               No open opportunities available
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[#5c5f66]">
               Published open deals will appear here once added to the database.
             </p>
           </div>
         ) : filteredDeals.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-10 text-center">
-            <h3 className="font-semibold text-slate-900">
+          <div className="mt-6 rounded-3xl border border-[#ececf1] bg-white p-10 text-center">
+            <h3 className="font-semibold text-[#141416]">
               No matching opportunities found
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[#5c5f66]">
               Try changing your search term or clearing active filters.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="mt-4 rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
             >
               Clear Filters
             </button>
@@ -405,90 +414,88 @@ function MarketplaceContent() {
               return (
                 <article
                   key={deal._id}
-                  className="deal-card flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="deal-card flex flex-col rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(20,20,22,0.08)]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-blue-700">
+                    <span className="font-mono text-xs font-medium text-[#5e3bee]">
                       {deal.dealCode}
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                      <span className="rounded-full bg-[#f2ecff] px-2.5 py-0.5 text-xs font-medium text-[#4b29d6]">
                         {formatAssetType(deal.assetType)}
                       </span>
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium capitalize text-emerald-800">
+                      <span className="rounded-full bg-[#e8f6ee] px-2.5 py-0.5 text-xs font-medium capitalize text-[#16794c]">
                         {deal.status}
                       </span>
                     </div>
                   </div>
 
-                  <h3 className="mt-4 text-xl font-bold text-slate-900">
-                    <Link href={detailHref} className="card-link hover:text-blue-700">
+                  <h3 className="mt-4 text-xl font-semibold text-[#141416]">
+                    <Link href={detailHref} className="card-link hover:text-[#5e3bee]">
                       {deal.title}
                     </Link>
                   </h3>
 
-                  <p className="mt-1.5 text-sm text-slate-500">
-                    {deal.location}
-                  </p>
+                  <p className="mt-1.5 text-sm text-[#757882]">{deal.location}</p>
 
                   {deal.description && (
-                    <p className="mt-3 line-clamp-2 text-sm text-slate-600">
+                    <p className="mt-3 line-clamp-2 text-sm text-[#5c5f66]">
                       {deal.description}
                     </p>
                   )}
 
                   <div className="mt-5 grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#757882]">
                         Target APY (Illustrative)
                       </p>
-                      <p className="text-xl font-bold text-emerald-700">
+                      <p className="text-xl font-semibold text-[#16794c]">
                         {deal.targetAPY}%
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-500">Term</p>
-                      <p className="font-semibold text-slate-900">
+                      <p className="text-xs text-[#757882]">Term</p>
+                      <p className="font-semibold text-[#141416]">
                         {deal.durationMonths} months
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-500">Minimum</p>
-                      <p className="font-semibold text-slate-900">
+                      <p className="text-xs text-[#757882]">Minimum</p>
+                      <p className="font-semibold text-[#141416]">
                         {formatCurrency(deal.minimumInvestment)}
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-500">LTV</p>
-                      <p className="font-semibold text-slate-900">{deal.LTV}%</p>
+                      <p className="text-xs text-[#757882]">LTV</p>
+                      <p className="font-semibold text-[#141416]">{deal.LTV}%</p>
                     </div>
                   </div>
 
                   <div className="mt-6">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Funding Progress</span>
-                      <span className="font-medium text-slate-900">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#757882]">Funding Progress</span>
+                      <span className="font-semibold text-[#141416]">
                         {progress.toFixed(0)}%
                       </span>
                     </div>
 
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#efeafd]">
                       <div
-                        className="h-full rounded-full bg-blue-700"
+                        className="h-full rounded-full bg-[#6d4aff]"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
 
-                    <div className="mt-2 flex justify-between text-xs text-slate-500">
+                    <div className="mt-2 flex justify-between text-xs text-[#757882]">
                       <span>{formatCurrency(deal.fundedAmount)} funded</span>
                       <span>{formatCurrency(deal.targetAmount)} target</span>
                     </div>
                   </div>
 
-                  <p className="mt-auto border-t border-slate-100 pt-4 text-sm text-slate-600">
+                  <p className="mt-auto border-t border-[#f0f0f4] pt-4 text-xs text-[#5c5f66]">
                     Borrower: {deal.borrowerName}
                   </p>
                 </article>
@@ -497,7 +504,7 @@ function MarketplaceContent() {
           </div>
         )}
 
-        <p className="mt-10 text-xs text-slate-500">
+        <p className="mt-10 text-xs text-[#757882]">
           Demo data only. Target APY is illustrative and not guaranteed. No actual
           investments are offered or processed.
         </p>

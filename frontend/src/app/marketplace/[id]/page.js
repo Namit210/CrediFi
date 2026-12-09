@@ -163,108 +163,108 @@ function DealDetailsContent() {
   const remainingCapacity = Math.max(0, deal.targetAmount - deal.fundedAmount);
 
   return (
-    <main className="flex-1 bg-slate-50 px-6 py-10">
+    <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_35%,_#faf9fd_85%)] px-6 py-10">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <Link
             href={backHref}
-            className="text-sm font-semibold text-blue-700 hover:underline"
+            className="text-sm font-medium text-[#5e3bee] hover:underline"
           >
             ← Back to Marketplace
           </Link>
 
           <Link
             href={`/marketplace/${deal._id}/data-room`}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            className="rounded-full border border-[#e2e2ea] bg-white px-4 py-2 text-sm font-medium text-[#141416] hover:bg-[#f7f5fc]"
           >
             Open Deal Data Room →
           </Link>
         </div>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <article className="rounded-3xl border border-[#ececf1] bg-white p-8 shadow-[0_14px_40px_rgba(20,20,22,0.05)]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="font-semibold text-blue-700">{deal.dealCode}</span>
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+              <span className="font-mono text-sm font-semibold text-[#5e3bee]">
+                {deal.dealCode}
+              </span>
+              <span className="rounded-full bg-[#f2ecff] px-3 py-1 text-xs font-medium text-[#4b29d6]">
                 {formatAssetType(deal.assetType)}
               </span>
             </div>
 
-            <span className="rounded-full bg-emerald-100 px-4 py-1 text-sm font-medium capitalize text-emerald-800">
+            <span className="rounded-full bg-[#e8f6ee] px-4 py-1 text-sm font-medium capitalize text-[#16794c]">
               {deal.status}
             </span>
           </div>
 
-          <h1 className="mt-5 text-3xl font-bold text-slate-900">{deal.title}</h1>
-          <p className="mt-2 text-slate-600">{deal.location}</p>
-          <p className="mt-6 leading-7 text-slate-700">{deal.description}</p>
+          <h1 className="mt-5 text-3xl font-semibold text-[#141416]">{deal.title}</h1>
+          <p className="mt-2 text-[#5c5f66]">{deal.location}</p>
+          <p className="mt-6 leading-7 text-[#4b4e57]">{deal.description}</p>
 
           {/* Financial Terms */}
           <section aria-label="Deal financial terms" className="mt-10">
-            <h2 className="text-lg font-bold text-slate-900">Key Terms & Metrics</h2>
-            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-medium text-slate-600">
+            <h2 className="text-lg font-semibold text-[#141416]">Key Terms & Metrics</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-2xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-5 text-white">
+                <p className="text-xs font-medium text-white/80">
                   Target APY (Illustrative)
                 </p>
-                <p className="mt-2 text-2xl font-bold text-emerald-700">
-                  {deal.targetAPY}%
-                </p>
-                <p className="mt-1.5 text-xs text-slate-500">
+                <p className="mt-2 text-3xl font-semibold">{deal.targetAPY}%</p>
+                <p className="mt-1.5 text-xs text-white/80">
                   Stated annualized target yield; illustrative and not guaranteed.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-medium text-slate-600">Loan Term</p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+                <p className="text-xs font-medium text-[#5c5f66]">Loan Term</p>
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
                   {deal.durationMonths} months
                 </p>
-                <p className="mt-1.5 text-xs text-slate-500">
+                <p className="mt-1.5 text-xs text-[#757882]">
                   Scheduled duration from origination to maturity.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-medium text-slate-600">
+              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+                <p className="text-xs font-medium text-[#5c5f66]">
                   Minimum Allocation
                 </p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
                   {formatCurrency(deal.minimumInvestment)}
                 </p>
-                <p className="mt-1.5 text-xs text-slate-500">
+                <p className="mt-1.5 text-xs text-[#757882]">
                   Minimum illustrative participation ticket (USD).
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-medium text-slate-600">
+              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+                <p className="text-xs font-medium text-[#5c5f66]">
                   Loan-to-Value (LTV)
                 </p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
                   {deal.LTV}%
                 </p>
-                <p className="mt-1.5 text-xs text-slate-500">
+                <p className="mt-1.5 text-xs text-[#757882]">
                   Loan principal divided by underlying collateral valuation.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-medium text-slate-600">Target Raise</p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+                <p className="text-xs font-medium text-[#5c5f66]">Target Raise</p>
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
                   {formatCurrency(deal.targetAmount)}
                 </p>
-                <p className="mt-1.5 text-xs text-slate-500">
+                <p className="mt-1.5 text-xs text-[#757882]">
                   Total target facility size in USD.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-medium text-slate-600">Funded Amount</p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+                <p className="text-xs font-medium text-[#5c5f66]">Funded Amount</p>
+                <p className="mt-2 text-2xl font-semibold text-[#141416]">
                   {formatCurrency(deal.fundedAmount)}
                 </p>
-                <p className="mt-1.5 text-xs text-slate-500">
+                <p className="mt-1.5 text-xs text-[#757882]">
                   Illustrative committed amount to date (USD).
                 </p>
               </div>
@@ -272,21 +272,21 @@ function DealDetailsContent() {
           </section>
 
           <section aria-label="Funding progress" className="mt-10">
-            <div className="flex justify-between">
-              <h2 className="font-semibold text-slate-900">Funding Progress</h2>
-              <span className="font-semibold text-slate-900">
+            <div className="flex justify-between text-sm">
+              <h2 className="font-semibold text-[#141416]">Funding Progress</h2>
+              <span className="font-semibold text-[#141416]">
                 {progress.toFixed(0)}%
               </span>
             </div>
 
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-200">
+            <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#efeafd]">
               <div
-                className="h-full rounded-full bg-blue-700"
+                className="h-full rounded-full bg-[#6d4aff]"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
-            <div className="mt-3 flex justify-between text-sm text-slate-600">
+            <div className="mt-3 flex justify-between text-xs text-[#5c5f66]">
               <span>{formatCurrency(deal.fundedAmount)} funded</span>
               <span>{formatCurrency(deal.targetAmount)} target</span>
             </div>
@@ -295,54 +295,59 @@ function DealDetailsContent() {
           {/* Simulated Demo Allocation Widget */}
           <section
             aria-label="Simulated demo investment"
-            className="mt-10 rounded-xl border border-emerald-200 bg-emerald-50/60 p-6"
+            className="mt-10 rounded-3xl border border-[#e3dbfb] bg-[#f7f4ff] p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-semibold text-[#141416]">
                 Simulated Demo Allocation
               </h2>
-              <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-0.5 text-xs font-semibold text-amber-950">
+              <span className="rounded-full bg-[#fef7e0] px-3 py-0.5 text-xs font-medium text-[#b06000]">
                 Fake / Demo Only — No Real Funds
               </span>
             </div>
 
             {deal.status !== "open" || remainingCapacity <= 0 ? (
-              <p className="mt-3 text-sm text-slate-700">
+              <p className="mt-3 text-sm text-[#5c5f66]">
                 This deal is currently <strong>{deal.status}</strong> and has reached
                 its funding target. No additional simulated allocations can be placed.
               </p>
             ) : !user ? (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-sm text-slate-700">
+                <p className="text-sm text-[#5c5f66]">
                   Sign in with an Investor account to place a simulated allocation (min{" "}
                   {formatCurrency(deal.minimumInvestment)}, remaining{" "}
                   {formatCurrency(remainingCapacity)}).
                 </p>
                 <Link
                   href="/login"
-                  className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
                 >
                   Sign In as Investor
                 </Link>
               </div>
             ) : user.role !== "investor" ? (
-              <p className="mt-3 text-sm text-slate-700">
+              <p className="mt-3 text-sm text-[#5c5f66]">
                 You are signed in as a <strong>{user.role}</strong>. Switch to an{" "}
                 <strong>Investor</strong> account to run simulated allocations.
               </p>
             ) : (
               <form onSubmit={handleSimulateInvest} className="mt-4 space-y-4">
-                <p className="text-sm text-slate-700">
+                <p className="text-sm text-[#5c5f66]">
                   Remaining demo capacity:{" "}
-                  <strong>{formatCurrency(remainingCapacity)}</strong> • Minimum
-                  ticket: <strong>{formatCurrency(deal.minimumInvestment)}</strong>
+                  <strong className="text-[#141416]">
+                    {formatCurrency(remainingCapacity)}
+                  </strong>{" "}
+                  • Minimum ticket:{" "}
+                  <strong className="text-[#141416]">
+                    {formatCurrency(deal.minimumInvestment)}
+                  </strong>
                 </p>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="sim-invest-amount"
-                      className="mb-1.5 block text-sm font-medium text-slate-800"
+                      className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                     >
                       Simulated Allocation Amount (USD)
                     </label>
@@ -355,14 +360,14 @@ function DealDetailsContent() {
                       required
                       value={investAmount}
                       onChange={(e) => setInvestAmount(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                      className="w-full rounded-2xl border border-[#e2e2ea] bg-white px-3.5 py-2.5 text-sm text-[#141416]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="sim-invest-note"
-                      className="mb-1.5 block text-sm font-medium text-slate-800"
+                      className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
                     >
                       Optional Note
                     </label>
@@ -373,7 +378,7 @@ function DealDetailsContent() {
                       value={investNote}
                       onChange={(e) => setInvestNote(e.target.value)}
                       placeholder="e.g. Demo portfolio test"
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                      className="w-full rounded-2xl border border-[#e2e2ea] bg-white px-3.5 py-2.5 text-sm text-[#141416]"
                     />
                   </div>
                 </div>
@@ -390,7 +395,7 @@ function DealDetailsContent() {
                         key={preset}
                         type="button"
                         onClick={() => setInvestAmount(String(preset))}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        className="rounded-full border border-[#e2e2ea] bg-white px-3.5 py-1.5 text-xs font-medium text-[#5c5f66] hover:border-[#623cea] hover:text-[#4b29d6]"
                       >
                         {formatCurrency(preset)}
                       </button>
@@ -400,17 +405,17 @@ function DealDetailsContent() {
                 {investFeedback.message && (
                   <div
                     role={investFeedback.type === "error" ? "alert" : "status"}
-                    className={`rounded-lg border p-3 text-sm ${
+                    className={`rounded-2xl border p-3.5 text-sm ${
                       investFeedback.type === "error"
-                        ? "border-red-200 bg-red-50 text-red-800"
-                        : "border-emerald-300 bg-white text-emerald-900"
+                        ? "border-[#f6aea9] bg-[#fce8e6] text-[#c5221f]"
+                        : "border-[#ceead6] bg-white text-[#16794c]"
                     }`}
                   >
                     {investFeedback.message}{" "}
                     {investFeedback.type === "success" && (
                       <Link
                         href="/investor/dashboard"
-                        className="font-semibold text-blue-700 underline"
+                        className="font-semibold text-[#5e3bee] underline"
                       >
                         View in Portfolio →
                       </Link>
@@ -421,7 +426,7 @@ function DealDetailsContent() {
                 <button
                   type="submit"
                   disabled={investing}
-                  className="rounded-lg bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                  className="rounded-full bg-[#141416] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-[#2a2a30] disabled:opacity-50"
                 >
                   {investing ? "Recording..." : "Simulate Investment (Demo)"}
                 </button>
@@ -429,32 +434,32 @@ function DealDetailsContent() {
             )}
           </section>
 
-          <section aria-label="Asset and borrower summary" className="mt-10 border-t border-slate-200 pt-6">
-            <h2 className="text-lg font-bold text-slate-900">
+          <section aria-label="Asset and borrower summary" className="mt-10 border-t border-[#ececf1] pt-6">
+            <h2 className="text-lg font-semibold text-[#141416]">
               Borrower & Collateral Overview
             </h2>
             <dl className="mt-4 grid gap-4 sm:grid-cols-3">
               <div>
-                <dt className="text-xs font-medium uppercase text-slate-500">
+                <dt className="text-xs font-medium uppercase text-[#757882]">
                   Borrower Entity (Display)
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
+                <dd className="mt-1 text-sm font-semibold text-[#141416]">
                   {deal.borrowerName}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium uppercase text-slate-500">
+                <dt className="text-xs font-medium uppercase text-[#757882]">
                   Asset Class
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
+                <dd className="mt-1 text-sm font-semibold text-[#141416]">
                   {formatAssetType(deal.assetType)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium uppercase text-slate-500">
+                <dt className="text-xs font-medium uppercase text-[#757882]">
                   Location
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
+                <dd className="mt-1 text-sm font-semibold text-[#141416]">
                   {deal.location}
                 </dd>
               </div>
@@ -464,14 +469,14 @@ function DealDetailsContent() {
           {/* Diligence / Data Room CTA */}
           <section
             aria-label="Due diligence data room"
-            className="mt-10 rounded-xl border border-blue-200 bg-blue-50/70 p-6"
+            className="mt-10 rounded-3xl border border-[#ececf1] bg-[#faf9fd] p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-semibold text-[#141416]">
                   Deal Data Room & Diligence Metadata
                 </h2>
-                <p className="mt-1 text-sm text-slate-700">
+                <p className="mt-1 text-sm text-[#5c5f66]">
                   Inspect published loan summary, property, financial, and due-diligence
                   document metadata. Requires an authenticated Investor, Admin, or
                   associated Borrower account.
@@ -479,7 +484,7 @@ function DealDetailsContent() {
               </div>
               <Link
                 href={`/marketplace/${deal._id}/data-room`}
-                className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+                className="rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
               >
                 View Data Room
               </Link>
@@ -489,9 +494,9 @@ function DealDetailsContent() {
           {/* Risk & MVP Boundary Disclosures */}
           <section
             aria-label="Risk disclosures"
-            className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-5 text-xs leading-relaxed text-amber-950"
+            className="mt-8 rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5 text-xs leading-relaxed text-[#5c5f66]"
           >
-            <h2 className="text-sm font-bold text-amber-950">
+            <h2 className="text-sm font-semibold text-[#141416]">
               Important Disclosures & Prototype Boundary
             </h2>
             <p className="mt-2">

@@ -15,10 +15,10 @@ import {
 
 const STATUS_CHIP = {
   pending_review: "bg-[#fef7e0] text-[#b06000]",
-  draft: "bg-[#f1f3f4] text-[#444746]",
-  open: "bg-[#e6f4ea] text-[#137333]",
-  funded: "bg-[#d3e3fd] text-[#041e49]",
-  closed: "bg-[#f1f3f4] text-[#5f6368]",
+  draft: "bg-[#f1f3f4] text-[#5c5f66]",
+  open: "bg-[#e8f6ee] text-[#16794c]",
+  funded: "bg-[#f2ecff] text-[#4b29d6]",
+  closed: "bg-[#f1f3f4] text-[#5c5f66]",
   declined: "bg-[#fce8e6] text-[#c5221f]",
 };
 
@@ -307,16 +307,16 @@ export default function AdminDashboard() {
 
   return (
     <ProtectedRoute role="admin">
-      <main className="flex-1 bg-[#f8f9fa]">
+      <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_#efe7ff_0%,_#faf9fd_40%)]">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-start">
-          {/* Material 3 Navigation Rail / Sidebar */}
+          {/* Navigation Rail / Sidebar */}
           <aside className="w-full shrink-0 md:sticky md:top-20 md:w-60">
-            <div className="rounded-3xl border border-[#e0e3e7] bg-white p-3">
+            <div className="rounded-3xl border border-[#ececf1] bg-white p-3 shadow-[0_8px_24px_rgba(20,20,22,0.03)]">
               <div className="px-3 pb-3 pt-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#5f6368]">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#757882]">
                   Admin Workspace
                 </p>
-                <p className="mt-0.5 truncate text-sm font-medium text-[#1f1f1f]">
+                <p className="mt-0.5 truncate text-sm font-medium text-[#141416]">
                   {user?.name ?? "Administrator"}
                 </p>
               </div>
@@ -345,8 +345,8 @@ export default function AdminDashboard() {
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex shrink-0 items-center justify-between gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
                         selected
-                          ? "bg-[#c2e7ff] text-[#001d35]"
-                          : "text-[#444746] hover:bg-[#f1f4f9] hover:text-[#1f1f1f]"
+                          ? "bg-[#f2ecff] text-[#4b29d6]"
+                          : "text-[#5c5f66] hover:bg-[#f7f5fc] hover:text-[#141416]"
                       }`}
                     >
                       <span className="flex items-center gap-3">
@@ -357,8 +357,8 @@ export default function AdminDashboard() {
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs ${
                             selected
-                              ? "bg-white/80 text-[#001d35]"
-                              : "bg-[#f1f4f9] text-[#444746]"
+                              ? "bg-white text-[#4b29d6]"
+                              : "bg-[#faf9fd] text-[#5c5f66]"
                           }`}
                         >
                           {badgeCount}
@@ -375,10 +375,10 @@ export default function AdminDashboard() {
           <div className="min-w-0 flex-1 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 px-1">
               <div>
-                <h1 className="text-2xl font-semibold text-[#1f1f1f] sm:text-3xl">
+                <h1 className="text-2xl font-semibold text-[#141416] sm:text-3xl">
                   {SIDEBAR_TABS.find((t) => t.id === activeTab)?.label}
                 </h1>
-                <p className="mt-1 text-sm text-[#444746]">
+                <p className="mt-1 text-sm text-[#5c5f66]">
                   Manage deal approvals, data-room metadata, and platform accounts.
                 </p>
               </div>
@@ -399,7 +399,7 @@ export default function AdminDashboard() {
                 className={`rounded-2xl border px-4 py-3 text-sm ${
                   actionNotice.type === "error"
                     ? "border-[#f6aea9] bg-[#fce8e6] text-[#c5221f]"
-                    : "border-[#ceead6] bg-[#e6f4ea] text-[#137333]"
+                    : "border-[#ceead6] bg-[#e8f6ee] text-[#16794c]"
                 }`}
               >
                 {actionNotice.message}
@@ -414,76 +414,76 @@ export default function AdminDashboard() {
               className="space-y-6"
             >
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-                  <p className="text-xs font-medium text-[#5f6368]">Pending Review</p>
-                  <p className="mt-2 text-3xl font-semibold text-[#b06000]">
-                    {statusMap.pending_review ?? 0}
-                  </p>
-                  <p className="mt-1 text-xs text-[#5f6368]">Awaiting approval</p>
-                </div>
-
-                <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-                  <p className="text-xs font-medium text-[#5f6368]">Open Deals</p>
-                  <p className="mt-2 text-3xl font-semibold text-[#137333]">
-                    {statusMap.open ?? 0}
-                  </p>
-                  <p className="mt-1 text-xs text-[#5f6368]">
-                    of {overview?.summary?.totalDeals ?? 0} total deals
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-                  <p className="text-xs font-medium text-[#5f6368]">
+                <div className="rounded-2xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-5 text-white shadow-[0_14px_30px_rgba(98,60,234,0.2)]">
+                  <p className="text-xs font-medium text-white/80">
                     Simulated Volume
                   </p>
-                  <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
+                  <p className="mt-2 text-3xl font-semibold">
                     {formatCurrency(overview?.summary?.simulatedInvestmentsVolume ?? 0)}
                   </p>
-                  <p className="mt-1 text-xs text-[#5f6368]">
+                  <p className="mt-1 text-xs text-white/80">
                     {overview?.summary?.simulatedInvestmentsCount ?? 0} demo allocations
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-                  <p className="text-xs font-medium text-[#5f6368]">
+                <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
+                  <p className="text-xs font-medium text-[#757882]">Pending Review</p>
+                  <p className="mt-2 text-3xl font-semibold text-[#b06000]">
+                    {statusMap.pending_review ?? 0}
+                  </p>
+                  <p className="mt-1 text-xs text-[#757882]">Awaiting approval</p>
+                </div>
+
+                <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
+                  <p className="text-xs font-medium text-[#757882]">Open Deals</p>
+                  <p className="mt-2 text-3xl font-semibold text-[#16794c]">
+                    {statusMap.open ?? 0}
+                  </p>
+                  <p className="mt-1 text-xs text-[#757882]">
+                    of {overview?.summary?.totalDeals ?? 0} total deals
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
+                  <p className="text-xs font-medium text-[#757882]">
                     Registered Users
                   </p>
-                  <p className="mt-2 text-3xl font-semibold text-[#0b57d0]">
+                  <p className="mt-2 text-3xl font-semibold text-[#5e3bee]">
                     {overview?.summary?.registeredUsers ?? 0}
                   </p>
-                  <p className="mt-1 text-xs text-[#5f6368]">
+                  <p className="mt-1 text-xs text-[#757882]">
                     {overview?.summary?.publishedDocuments ?? 0} published docs
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-[#e0e3e7] bg-white p-6">
+              <div className="rounded-3xl border border-[#ececf1] bg-white p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-[#1f1f1f]">
+                    <h2 className="text-lg font-semibold text-[#141416]">
                       Approval Queue
                     </h2>
-                    <p className="mt-0.5 text-sm text-[#444746]">
+                    <p className="mt-0.5 text-sm text-[#5c5f66]">
                       Borrower submissions waiting to be published to the marketplace.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab("deals")}
-                    className="rounded-full border border-[#dadce0] px-4 py-2 text-xs font-medium text-[#0b57d0] hover:bg-[#f1f4f9]"
+                    className="rounded-full border border-[#e2e2ea] px-4 py-2 text-xs font-medium text-[#5e3bee] hover:bg-[#f2ecff]"
                   >
                     View all deals
                   </button>
                 </div>
 
                 {loadingData ? (
-                  <p className="mt-5 text-sm text-[#5f6368]">Loading...</p>
+                  <p className="mt-5 text-sm text-[#757882]">Loading...</p>
                 ) : pendingDeals.length === 0 ? (
-                  <p className="mt-5 rounded-2xl bg-[#f8f9fa] p-5 text-sm text-[#444746]">
+                  <p className="mt-5 rounded-2xl bg-[#faf9fd] p-5 text-sm text-[#5c5f66]">
                     No deals pending review. All submissions have been processed.
                   </p>
                 ) : (
-                  <ul className="mt-4 divide-y divide-[#e0e3e7]">
+                  <ul className="mt-4 divide-y divide-[#ececf1]">
                     {pendingDeals.map((deal) => (
                       <li
                         key={deal._id}
@@ -491,14 +491,14 @@ export default function AdminDashboard() {
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-[#0b57d0]">
+                            <span className="font-mono text-xs font-medium text-[#5e3bee]">
                               {deal.dealCode}
                             </span>
-                            <span className="text-sm font-medium text-[#1f1f1f]">
+                            <span className="text-sm font-medium text-[#141416]">
                               {deal.title}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-[#444746]">
+                          <p className="mt-1 text-xs text-[#5c5f66]">
                             {deal.borrowerName} • {formatCurrency(deal.targetAmount)} •{" "}
                             {deal.targetAPY}% target APY
                           </p>
@@ -509,7 +509,7 @@ export default function AdminDashboard() {
                             type="button"
                             disabled={busyDealId === deal._id}
                             onClick={() => handleStatusChange(deal._id, "open")}
-                            className="rounded-full bg-[#0b57d0] px-4 py-2 text-xs font-medium text-white hover:bg-[#0842a0] disabled:opacity-50"
+                            className="rounded-full bg-[#141416] px-4 py-2 text-xs font-medium text-white hover:bg-[#2a2a30] disabled:opacity-50"
                           >
                             Approve & Publish
                           </button>
@@ -517,7 +517,7 @@ export default function AdminDashboard() {
                             type="button"
                             disabled={busyDealId === deal._id}
                             onClick={() => handleStatusChange(deal._id, "declined")}
-                            className="rounded-full border border-[#dadce0] px-4 py-2 text-xs font-medium text-[#444746] hover:bg-[#f1f4f9]"
+                            className="rounded-full border border-[#e2e2ea] px-4 py-2 text-xs font-medium text-[#5c5f66] hover:bg-[#f7f5fc]"
                           >
                             Decline
                           </button>
@@ -573,7 +573,7 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("create")}
-                    className="rounded-full bg-[#0b57d0] px-4 py-2 text-sm font-medium text-white hover:bg-[#0842a0]"
+                    className="rounded-full bg-[#141416] px-4 py-2 text-sm font-medium text-white hover:bg-[#2a2a30]"
                   >
                     + New Deal
                   </button>
@@ -905,7 +905,7 @@ export default function AdminDashboard() {
                       <button
                         type="submit"
                         disabled={savingDoc}
-                        className="rounded-full bg-[#0b57d0] px-5 py-2 text-xs font-medium text-white hover:bg-[#0842a0] disabled:opacity-50"
+                        className="rounded-full bg-[#141416] px-5 py-2 text-xs font-medium text-white hover:bg-[#2a2a30] disabled:opacity-50"
                       >
                         {savingDoc ? "Adding..." : "Add Document"}
                       </button>
@@ -1142,7 +1142,7 @@ export default function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={creatingDeal}
-                    className="rounded-full bg-[#0b57d0] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0842a0] disabled:opacity-50"
+                    className="rounded-full bg-[#141416] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30] disabled:opacity-50"
                   >
                     {creatingDeal ? "Creating..." : "Create Deal"}
                   </button>

@@ -33,7 +33,7 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${roboto.variable} ${plusJakarta.variable} ${robotoMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#f8f9fa] text-[#1f1f1f]">
+      <body className="min-h-full flex flex-col bg-[#faf9fd] text-[#141416]">
         <a href="#main-content" className="skip-link visually-hidden">
           Skip to main content
         </a>

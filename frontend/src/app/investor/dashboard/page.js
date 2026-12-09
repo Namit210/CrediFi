@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { formatAssetType, formatCurrency, formatDate } from "@/lib/formatters";
+
+const SEGMENT_COLORS = ["#6d4aff", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6"];
 
 export default function InvestorDashboard() {
   const { user } = useAuth();
@@ -36,121 +38,291 @@ export default function InvestorDashboard() {
     };
   }, [user]);
 
-  const positions = overview?.positions ?? [];
+  const positions = useMemo(() => overview?.positions ?? [], [overview]);
+  const totalAllocated = overview?.summary?.totalAllocated ?? 0;
+
+  const weightedAvgAPY = useMemo(() => {
+    if (positions.length === 0 || totalAllocated <= 0) return 0;
+    const weightedSum = positions.reduce((sum, p) => {
+      const apy = Number(p.deal?.targetAPY || 0);
+      return sum + Number(p.amount || 0) * apy;
+    }, 0);
+    return (weightedSum / totalAllocated).toFixed(2);
+  }, [positions, totalAllocated]);
+
+  // Compute live Asset Mix for the Donut Ring
+  const assetMix = useMemo(() => {
+    if (positions.length === 0 || totalAllocated <= 0) return [];
+    const byType = new Map();
+    for (const pos of positions) {
+      const type = pos.deal?.assetType || "other";
+      byType.set(type, (byType.get(type) || 0) + Number(pos.amount || 0));
+    }
+    return Array.from(byType.entries()).map(([type, amount], idx) => ({
+      type,
+      label: formatAssetType(type),
+      amount,
+      pct: Math.round((amount / totalAllocated) * 100),
+      color: SEGMENT_COLORS[idx % SEGMENT_COLORS.length],
+    }));
+  }, [positions, totalAllocated]);
+
+  const donutGradient = useMemo(() => {
+    if (assetMix.length === 0) return "conic-gradient(#ececf1 0 100%)";
+    let cursor = 0;
+    const stops = assetMix.map((item) => {
+      const start = cursor;
+      const share = (item.amount / totalAllocated) * 100;
+      cursor += share;
+      return `${item.color} ${start.toFixed(1)}% ${cursor.toFixed(1)}%`;
+    });
+    return `conic-gradient(${stops.join(", ")})`;
+  }, [assetMix, totalAllocated]);
+
+  // Top deals breakdown for bar widget
+  const topDealBars = useMemo(() => {
+    const byDeal = new Map();
+    for (const pos of positions) {
+      const code = pos.deal?.dealCode || "Deal";
+      byDeal.set(code, (byDeal.get(code) || 0) + Number(pos.amount || 0));
+    }
+    return Array.from(byDeal.entries())
+      .map(([code, amount]) => ({ code, amount }))
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 3);
+  }, [positions]);
 
   return (
     <ProtectedRoute role="investor">
-      <main className="flex-1 bg-[#f8f9fa] px-6 py-10">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-3xl font-semibold text-[#1f1f1f]">
-                  Investor Portfolio
-                </h1>
-                <span className="rounded-full bg-[#fef7e0] px-3 py-0.5 text-xs font-medium text-[#b06000]">
-                  Simulated Demo
-                </span>
+      <main className="flex-1 bg-[#faf9fd]">
+        {/* Top Soft Lavender Header */}
+        <section className="bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_45%,_#faf9fd_90%)] px-6 pb-8 pt-10">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h1 className="text-3xl font-semibold text-[#141416]">
+                    Good morning, {user?.name ?? "Investor"}!
+                  </h1>
+                  <span className="rounded-full bg-[#f2ecff] px-3 py-0.5 text-xs font-medium text-[#5e3bee]">
+                    Simulated Demo
+                  </span>
+                </div>
+                <p className="mt-1.5 text-sm text-[#5c5f66]">
+                  {user?.email} • Private Credit & Real Estate Portfolio
+                </p>
               </div>
-              <p className="mt-1.5 text-sm text-[#444746]">
-                {user?.name ?? "Investor"} • {user?.email}
-              </p>
+
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/data-room"
+                  className="rounded-full border border-[#e2e2ea] bg-white px-5 py-2.5 text-sm font-medium text-[#141416] transition hover:bg-[#f7f5fc]"
+                >
+                  Data Rooms
+                </Link>
+                <Link
+                  href="/marketplace"
+                  className="rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#2a2a30]"
+                >
+                  + Explore Deals
+                </Link>
+              </div>
             </div>
 
-            <Link
-              href="/marketplace"
-              className="rounded-full bg-[#0b57d0] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0842a0]"
+            {overview?.notice && (
+              <div
+                role="note"
+                className="rounded-2xl border border-[#e6e0f8] bg-white/80 px-4 py-3 text-xs text-[#5c5f66] sm:text-sm"
+              >
+                {overview.notice}
+              </div>
+            )}
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-2xl border border-[#f6aea9] bg-[#fce8e6] p-4 text-sm text-[#c5221f]"
+              >
+                {error}
+              </p>
+            )}
+
+            {/* 3-Card Landing-Style Dashboard Row */}
+            <section
+              aria-label="Portfolio dashboard widgets"
+              className="grid gap-5 md:grid-cols-3"
             >
-              Explore Deals
-            </Link>
+              {/* 1. Purple Gradient Hero Card */}
+              <div className="flex flex-col justify-between rounded-3xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-6 text-white shadow-[0_18px_40px_rgba(98,60,234,0.22)]">
+                <div className="flex items-center justify-between text-xs text-white/80">
+                  <span>Simulated Balance</span>
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-medium">
+                    USD
+                  </span>
+                </div>
+
+                <div className="my-6">
+                  <p className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                    {formatCurrency(totalAllocated)}
+                  </p>
+                  <p className="mt-1.5 text-xs text-white/80">
+                    Across {overview?.summary?.activePositions ?? 0} active deal
+                    {overview?.summary?.activePositions === 1 ? "" : "s"} •{" "}
+                    {overview?.summary?.totalInvestments ?? 0} allocation
+                    {overview?.summary?.totalInvestments === 1 ? "" : "s"}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/15 pt-4 text-xs">
+                  <span className="text-white/80">Weighted Target APY</span>
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-semibold">
+                    {weightedAvgAPY}%
+                  </span>
+                </div>
+              </div>
+
+              {/* 2. Allocation Velocity / Deal Breakdown Card */}
+              <div className="flex flex-col justify-between rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.04)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#5c5f66]">
+                    Deal Breakdown
+                  </span>
+                  <span className="rounded-full bg-[#e8f6ee] px-2.5 py-0.5 text-[11px] font-medium text-[#16794c]">
+                    {overview?.summary?.openMarketplaceDeals ?? 0} Open Deals
+                  </span>
+                </div>
+
+                {topDealBars.length === 0 ? (
+                  <div className="my-6">
+                    <p className="text-2xl font-semibold text-[#141416]">$0</p>
+                    <p className="mt-1 text-xs text-[#757882]">
+                      Simulate an allocation on any open deal to see your deal breakdown.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="my-5 space-y-3">
+                    {topDealBars.map((bar, idx) => {
+                      const pct = Math.max(
+                        8,
+                        Math.round((bar.amount / Math.max(1, totalAllocated)) * 100)
+                      );
+                      return (
+                        <div key={bar.code}>
+                          <div className="flex justify-between text-xs">
+                            <span className="font-mono font-medium text-[#141416]">
+                              {bar.code}
+                            </span>
+                            <span className="font-medium text-[#5c5f66]">
+                              {formatCurrency(bar.amount)}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#f2ecff]">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${pct}%`,
+                                backgroundColor:
+                                  idx === 0
+                                    ? "#6d4aff"
+                                    : idx === 1
+                                      ? "#9f87ff"
+                                      : "#c9bcff",
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between border-t border-[#f0f0f4] pt-3 text-xs text-[#5c5f66]">
+                  <span>Marketplace status</span>
+                  <Link
+                    href="/marketplace"
+                    className="font-medium text-[#5e3bee] hover:underline"
+                  >
+                    Browse opportunities →
+                  </Link>
+                </div>
+              </div>
+
+              {/* 3. Asset Mix Donut Ring Card */}
+              <div className="flex flex-col items-center justify-between rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.04)]">
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-xs font-medium text-[#5c5f66]">
+                    Asset Mix
+                  </span>
+                  <span className="text-[11px] text-[#757882]">
+                    {assetMix.length} categor{assetMix.length === 1 ? "y" : "ies"}
+                  </span>
+                </div>
+
+                <div
+                  className="relative my-3 flex h-32 w-32 items-center justify-center rounded-full"
+                  style={{ background: donutGradient }}
+                >
+                  <div className="flex h-22 w-22 flex-col items-center justify-center rounded-full bg-white">
+                    <span className="text-sm font-semibold text-[#141416]">
+                      {overview?.summary?.activePositions ?? 0} Deals
+                    </span>
+                    <span className="text-[10px] text-[#757882]">Simulated</span>
+                  </div>
+                </div>
+
+                {assetMix.length === 0 ? (
+                  <p className="text-xs text-[#757882]">No allocations recorded yet</p>
+                ) : (
+                  <div className="flex flex-wrap justify-center gap-3 text-[11px] text-[#5c5f66]">
+                    {assetMix.map((item) => (
+                      <span key={item.type} className="flex items-center gap-1.5">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        {item.label} ({item.pct}%)
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
+        </section>
 
-          {overview?.notice && (
-            <div
-              role="note"
-              className="rounded-2xl border border-[#e0e3e7] bg-[#f1f4f9] px-4 py-3 text-sm text-[#444746]"
-            >
-              {overview.notice}
+        {/* Holdings Table Section */}
+        <section className="mx-auto max-w-6xl px-6 pb-14 pt-4">
+          <div className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold text-[#141416]">
+                My Simulated Allocations
+              </h2>
+              <span className="text-xs text-[#757882]">
+                {positions.length} record{positions.length === 1 ? "" : "s"}
+              </span>
             </div>
-          )}
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-2xl border border-[#f6aea9] bg-[#fce8e6] p-4 text-sm text-[#c5221f]"
-            >
-              {error}
-            </p>
-          )}
-
-          <section
-            aria-label="Portfolio summary metrics"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">
-                Simulated Allocation
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
-                {formatCurrency(overview?.summary?.totalAllocated ?? 0)}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">Active Deals</p>
-              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
-                {overview?.summary?.activePositions ?? 0}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">
-                Demo Allocations
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-[#1f1f1f]">
-                {overview?.summary?.totalInvestments ?? 0}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#e0e3e7] bg-white p-5">
-              <p className="text-xs font-medium text-[#5f6368]">
-                Open Marketplace Deals
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-[#137333]">
-                {overview?.summary?.openMarketplaceDeals ?? 0}
-              </p>
-            </div>
-          </section>
-
-          <section
-            aria-label="Simulated portfolio holdings"
-            className="rounded-3xl border border-[#e0e3e7] bg-white p-6"
-          >
-            <h2 className="text-lg font-semibold text-[#1f1f1f]">
-              My Simulated Allocations
-            </h2>
 
             {loadingData ? (
-              <p className="mt-5 text-sm text-[#5f6368]">Loading holdings...</p>
+              <p className="mt-5 text-sm text-[#5c5f66]">Loading holdings...</p>
             ) : positions.length === 0 ? (
-              <div className="mt-5 rounded-2xl bg-[#f8f9fa] p-8 text-center">
-                <h3 className="font-medium text-[#1f1f1f]">
+              <div className="mt-5 rounded-2xl bg-[#faf9fd] p-8 text-center">
+                <h3 className="font-medium text-[#141416]">
                   No simulated allocations yet
                 </h3>
-                <p className="mx-auto mt-2 max-w-md text-sm text-[#444746]">
+                <p className="mx-auto mt-2 max-w-md text-sm text-[#5c5f66]">
                   Open any deal in the Marketplace and submit a simulated demo
                   allocation to see it tracked here.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
                   <Link
                     href="/marketplace"
-                    className="rounded-full bg-[#0b57d0] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0842a0]"
+                    className="rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
                   >
                     Browse Marketplace
                   </Link>
                   <Link
                     href="/data-room"
-                    className="rounded-full border border-[#dadce0] bg-white px-5 py-2.5 text-sm font-medium text-[#444746] hover:bg-[#f1f4f9]"
+                    className="rounded-full border border-[#e2e2ea] bg-white px-5 py-2.5 text-sm font-medium text-[#141416] hover:bg-[#f7f5fc]"
                   >
                     Open Data Rooms
                   </Link>
@@ -168,7 +340,7 @@ export default function InvestorDashboard() {
                     Simulated investor allocation ledger
                   </caption>
                   <thead>
-                    <tr className="border-b border-[#e0e3e7] text-xs font-medium text-[#5f6368]">
+                    <tr className="border-b border-[#ececf1] text-xs font-medium text-[#757882]">
                       <th scope="col" className="py-3 pr-4">Deal</th>
                       <th scope="col" className="py-3 pr-4">Asset Class</th>
                       <th scope="col" className="py-3 pr-4">Simulated Amount</th>
@@ -178,13 +350,13 @@ export default function InvestorDashboard() {
                       <th scope="col" className="py-3">Links</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f1f3f4]">
+                  <tbody className="divide-y divide-[#f2f2f6]">
                     {positions.map((pos) => (
-                      <tr key={pos._id} className="hover:bg-[#f8f9fa]">
-                        <th scope="row" className="py-4 pr-4 font-medium text-[#1f1f1f]">
+                      <tr key={pos._id} className="hover:bg-[#faf9fd]">
+                        <th scope="row" className="py-4 pr-4 font-medium text-[#141416]">
                           {pos.deal ? (
                             <div>
-                              <span className="font-mono text-xs text-[#0b57d0]">
+                              <span className="font-mono text-xs text-[#5e3bee]">
                                 {pos.deal.dealCode}
                               </span>
                               <p>{pos.deal.title}</p>
@@ -193,22 +365,22 @@ export default function InvestorDashboard() {
                             "Archived Deal"
                           )}
                         </th>
-                        <td className="py-4 pr-4 text-[#444746]">
+                        <td className="py-4 pr-4 text-[#5c5f66]">
                           {pos.deal ? formatAssetType(pos.deal.assetType) : "—"}
                         </td>
-                        <td className="py-4 pr-4 font-semibold text-[#1f1f1f]">
+                        <td className="py-4 pr-4 font-semibold text-[#141416]">
                           {formatCurrency(pos.amount)}
-                          <span className="ml-2 rounded-full bg-[#fef7e0] px-2 py-0.5 text-[10px] font-medium text-[#b06000]">
+                          <span className="ml-2 rounded-full bg-[#f2ecff] px-2 py-0.5 text-[10px] font-medium text-[#5e3bee]">
                             Simulated
                           </span>
                         </td>
-                        <td className="py-4 pr-4 font-medium text-[#137333]">
+                        <td className="py-4 pr-4 font-medium text-[#16794c]">
                           {pos.deal ? `${pos.deal.targetAPY}%` : "—"}
                         </td>
-                        <td className="py-4 pr-4 capitalize text-[#444746]">
+                        <td className="py-4 pr-4 capitalize text-[#5c5f66]">
                           {pos.deal?.status || "—"}
                         </td>
-                        <td className="py-4 pr-4 text-[#5f6368]">
+                        <td className="py-4 pr-4 text-[#757882]">
                           {formatDate(pos.createdAt)}
                         </td>
                         <td className="py-4">
@@ -216,13 +388,13 @@ export default function InvestorDashboard() {
                             <div className="flex gap-3">
                               <Link
                                 href={`/marketplace/${pos.deal._id}`}
-                                className="text-xs font-medium text-[#0b57d0] hover:underline"
+                                className="text-xs font-medium text-[#5e3bee] hover:underline"
                               >
                                 Details
                               </Link>
                               <Link
                                 href={`/marketplace/${pos.deal._id}/data-room`}
-                                className="text-xs font-medium text-[#444746] hover:underline"
+                                className="text-xs font-medium text-[#5c5f66] hover:underline"
                               >
                                 Data Room
                               </Link>
@@ -235,8 +407,8 @@ export default function InvestorDashboard() {
                 </table>
               </div>
             )}
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
     </ProtectedRoute>
   );

@@ -96,39 +96,39 @@ export default function DealDataRoomPage() {
   }
 
   return (
-    <main className="flex-1 bg-slate-50 px-6 py-10">
+    <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_35%,_#faf9fd_85%)] px-6 py-10">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <Link
             href={deal ? `/marketplace/${deal._id}` : "/marketplace"}
-            className="text-sm font-semibold text-blue-700 hover:underline"
+            className="text-sm font-medium text-[#5e3bee] hover:underline"
           >
             ← {deal ? "Back to Deal Details" : "Back to Marketplace"}
           </Link>
 
           <Link
             href="/data-room"
-            className="text-sm font-medium text-slate-600 hover:text-blue-700"
+            className="text-sm font-medium text-[#5c5f66] hover:text-[#141416]"
           >
             All Data Rooms
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
+        <div className="rounded-3xl border border-[#ececf1] bg-white p-8 shadow-[0_14px_40px_rgba(20,20,22,0.05)]">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#ececf1] pb-6">
             <div>
-              <p className="text-sm font-semibold text-blue-700">
+              <p className="font-mono text-xs font-semibold text-[#5e3bee]">
                 {deal ? `${deal.dealCode} • Data Room` : "Deal Data Room"}
               </p>
-              <h1 className="mt-2 text-3xl font-bold text-slate-900">
+              <h1 className="mt-2 text-3xl font-semibold text-[#141416]">
                 {deal ? deal.title : "Diligence Documents"}
               </h1>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-[#5c5f66]">
                 Published diligence document metadata for this facility.
               </p>
             </div>
 
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
+            <span className="rounded-full bg-[#fef7e0] px-3 py-1 text-xs font-medium text-[#b06000]">
               Sample metadata — no file attached
             </span>
           </div>
@@ -137,25 +137,25 @@ export default function DealDataRoomPage() {
           {errorStatus === 401 ? (
             <section
               aria-label="Authentication required"
-              className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-8 text-center"
+              className="mt-8 rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-8 text-center"
             >
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 className="text-xl font-semibold text-[#141416]">
                 Sign In Required for Data Room Access
               </h2>
-              <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
+              <p className="mx-auto mt-2 max-w-lg text-sm text-[#5c5f66]">
                 Data room metadata is protected on the server and available to
                 authenticated investors and authorized deal participants.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/login"
-                  className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-full bg-[#141416] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                  className="rounded-full border border-[#e2e2ea] bg-white px-5 py-2.5 text-sm font-medium text-[#141416] hover:bg-[#f7f5fc]"
                 >
                   Register Investor Account
                 </Link>
@@ -164,16 +164,18 @@ export default function DealDataRoomPage() {
           ) : errorStatus === 403 ? (
             <section
               role="alert"
-              className="mt-8 rounded-xl border border-red-200 bg-red-50 p-8 text-center"
+              className="mt-8 rounded-2xl border border-[#f6aea9] bg-[#fce8e6] p-8 text-center"
             >
-              <h2 className="text-xl font-bold text-red-900">Access Restricted</h2>
-              <p className="mt-2 text-sm text-red-800">
+              <h2 className="text-xl font-semibold text-[#c5221f]">
+                Access Restricted
+              </h2>
+              <p className="mt-2 text-sm text-[#c5221f]">
                 {error ||
                   "Your account role does not have permission to view this deal's data room."}
               </p>
               <Link
                 href={deal ? `/marketplace/${deal._id}` : "/marketplace"}
-                className="mt-5 inline-block rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white"
+                className="mt-5 inline-block rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white"
               >
                 Return to Deal Overview
               </Link>
@@ -181,23 +183,23 @@ export default function DealDataRoomPage() {
           ) : error ? (
             <section
               role="alert"
-              className="mt-8 rounded-xl border border-red-200 bg-red-50 p-8 text-center"
+              className="mt-8 rounded-2xl border border-[#f6aea9] bg-[#fce8e6] p-8 text-center"
             >
-              <h2 className="text-xl font-bold text-red-900">
+              <h2 className="text-xl font-semibold text-[#c5221f]">
                 Unable to Load Data Room
               </h2>
-              <p className="mt-2 text-sm text-red-800">{error}</p>
+              <p className="mt-2 text-sm text-[#c5221f]">{error}</p>
               <div className="mt-5 flex justify-center gap-3">
                 <button
                   type="button"
                   onClick={handleRetry}
-                  className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white"
                 >
                   Retry
                 </button>
                 <Link
                   href="/marketplace"
-                  className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700"
+                  className="rounded-full border border-[#e2e2ea] bg-white px-5 py-2.5 text-sm font-medium text-[#141416]"
                 >
                   Back to Marketplace
                 </Link>
@@ -207,7 +209,11 @@ export default function DealDataRoomPage() {
             <>
               {/* Category Filter */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Filter documents by category">
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="group"
+                  aria-label="Filter documents by category"
+                >
                   {CATEGORIES.map((cat) => {
                     const active = selectedCategory === cat.value;
                     return (
@@ -216,10 +222,10 @@ export default function DealDataRoomPage() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSelectedCategory(cat.value)}
-                        className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                        className={`rounded-full px-3.5 py-2 text-xs font-medium transition ${
                           active
-                            ? "bg-blue-700 text-white"
-                            : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                            ? "bg-[#141416] text-white"
+                            : "border border-[#e2e2ea] bg-white text-[#5c5f66] hover:bg-[#f7f5fc]"
                         }`}
                       >
                         {cat.label}
@@ -228,18 +234,19 @@ export default function DealDataRoomPage() {
                   })}
                 </div>
 
-                <span role="status" aria-live="polite" className="text-sm text-slate-600">
-                  {filteredDocuments.length} document{filteredDocuments.length === 1 ? "" : "s"}
+                <span role="status" aria-live="polite" className="text-sm text-[#757882]">
+                  {filteredDocuments.length} document
+                  {filteredDocuments.length === 1 ? "" : "s"}
                 </span>
               </div>
 
               {/* Document List */}
               {filteredDocuments.length === 0 ? (
-                <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-10 text-center">
-                  <h2 className="font-semibold text-slate-900">
+                <div className="mt-8 rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-10 text-center">
+                  <h2 className="font-semibold text-[#141416]">
                     No published documents found
                   </h2>
-                  <p className="mt-2 text-sm text-slate-600">
+                  <p className="mt-2 text-sm text-[#5c5f66]">
                     {selectedCategory === "all"
                       ? "No published diligence records are currently available for this deal."
                       : "No published records match the selected category."}
@@ -248,7 +255,7 @@ export default function DealDataRoomPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedCategory("all")}
-                      className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white"
+                      className="mt-4 rounded-full bg-[#141416] px-4 py-2 text-sm font-medium text-white"
                     >
                       Show All Categories
                     </button>
@@ -259,35 +266,35 @@ export default function DealDataRoomPage() {
                   {filteredDocuments.map((doc) => (
                     <li
                       key={doc._id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-5"
+                      className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
+                            <span className="rounded-full bg-[#f2ecff] px-2.5 py-0.5 text-xs font-medium text-[#4b29d6]">
                               {formatDocCategory(doc.category)}
                             </span>
-                            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                            <span className="rounded-full bg-[#e8f6ee] px-2.5 py-0.5 text-xs font-medium text-[#16794c]">
                               Published
                             </span>
-                            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+                            <span className="rounded-full bg-[#fef7e0] px-2.5 py-0.5 text-xs font-medium text-[#b06000]">
                               Sample metadata — no file attached
                             </span>
                           </div>
 
-                          <h2 className="pt-1 text-lg font-bold text-slate-900">
+                          <h2 className="pt-1 text-lg font-semibold text-[#141416]">
                             {doc.title}
                           </h2>
 
                           {doc.description && (
-                            <p className="text-sm text-slate-600">
+                            <p className="text-sm text-[#5c5f66]">
                               {doc.description}
                             </p>
                           )}
                         </div>
 
-                        <div className="text-left text-xs text-slate-500 sm:text-right">
-                          <p className="font-mono font-medium text-slate-700">
+                        <div className="text-left text-xs text-[#757882] sm:text-right">
+                          <p className="font-mono font-medium text-[#141416]">
                             {doc.fileName}
                           </p>
                           <p className="mt-1">
@@ -299,7 +306,7 @@ export default function DealDataRoomPage() {
                         </div>
                       </div>
 
-                      <p className="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-500">
+                      <p className="mt-4 border-t border-[#ececf1] pt-3 text-xs text-[#757882]">
                         Placeholder record only. File binaries and signed download URLs
                         are disabled in the MVP demonstration.
                       </p>
