@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import CrediFiLogo from "@/components/CrediFiLogo";
 
 const DASHBOARD_BY_ROLE = {
   investor: "/investor/dashboard",
@@ -66,12 +67,9 @@ export default function Navbar() {
         <div className="flex items-center gap-2.5">
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#141416]"
+            className="flex items-center rounded-lg focus-visible:outline-offset-4"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] text-sm font-bold text-white shadow-sm">
-              C
-            </span>
-            <span>CrediFi</span>
+            <CrediFiLogo variant="lockup" size="md" />
           </Link>
           <span className="hidden rounded-full bg-[#f2ecff] px-2.5 py-0.5 text-[11px] font-medium text-[#5e3bee] sm:inline-block">
             Demo

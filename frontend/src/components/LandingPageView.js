@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import CrediFiLogo from "@/components/CrediFiLogo";
 
 const PERSONA_CARDS = [
   {
@@ -168,12 +169,7 @@ export default function LandingPageView() {
             style={{ "--hero-delay": "290ms" }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efeff3] pb-4">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#141416] text-xs font-bold text-white">
-                  C
-                </span>
-                <span className="text-sm font-semibold text-[#141416]">CrediFi</span>
-              </div>
+              <CrediFiLogo variant="lockup" size="sm" />
 
               <div className="flex flex-wrap items-center gap-1 rounded-full bg-[#f5f5f8] p-1">
                 {HERO_TABS.map((tab) => {
@@ -639,8 +635,8 @@ export default function LandingPageView() {
           </div>
 
           <div className="relative z-10 mx-auto max-w-xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6d4aff] text-lg font-bold text-white shadow-md">
-              C
+            <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[#e6e8f0] bg-white p-2 shadow-md">
+              <CrediFiLogo variant="mark" className="h-11 w-auto" decorative />
             </div>
 
             <h2 className="mt-6 text-3xl font-semibold tracking-tight text-[#141416] sm:text-5xl">
@@ -668,6 +664,9 @@ export default function LandingPageView() {
       {/* 7. LAVENDER FOOTER WITH OVERSIZED WATERMARK */}
       <footer className="relative overflow-hidden bg-[linear-gradient(180deg,_#ffffff_0%,_#f2ebff_45%,_#e3d5ff_100%)] px-6 pt-12">
         <div className="scroll-reveal mx-auto max-w-5xl text-center">
+          <div className="mb-7 flex justify-center">
+            <CrediFiLogo variant="full" className="h-16 w-auto sm:h-20" />
+          </div>
           <nav
             aria-label="Footer"
             className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-medium text-[#4b4e57]"
